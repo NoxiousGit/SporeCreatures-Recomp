@@ -2,9 +2,9 @@
 
 [Français](INSTALL.fr.md) · [Build from source and FAQ](docs/BUILD.md) · [Technical notes](docs/TECHNICAL.md) · [Issues](https://github.com/NoxiousGit/SporeCreatures-Recomp/issues)
 
-**Original [v1.0 download](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/v1.0)** — Verify `SporeCreatures-Recomp-Builder-1.0-Windows.zip` with the matching release checksum. The Android buttons are **Importer l’IPA**, **Jouer** and **Importer le ZIP**. The original Builder may open in French. Select **English** if needed.
+Download the [Windows x64 Builder](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SporeCreatures-Recomp-Builder-1.0-Windows-x64.zip) and [SHA256SUMS.txt](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SHA256SUMS.txt).
 
-**Multilingual revision** — [Build from the main branch](docs/BUILD.md#from-source) or use the locally prepared Windows x64 ZIP. The revised Windows x64 Builder starts in English. Use your own authorized [IPA 1.0.1](docs/BUILD.md#host-and-target). To update, copy your existing `.private/signing` folder beside the new executable before building. Install over the previous app without clearing data. An existing HD pack needs no rebuild.
+The revised Windows x64 Builder starts in English. Use your own authorized [IPA 1.0.1](docs/BUILD.md#host-and-target). To update, copy your existing `.private/signing` folder beside the new executable before building. Install over the previous app without clearing data. An existing HD pack needs no rebuild.
 
 The launcher follows Android in English, French, German, Spanish, Italian or Japanese and falls back to English. **Game language** controls only the game. **Automatic** uses the first supported language in Android’s list, or English. You can select a language manually instead.
 
@@ -12,7 +12,7 @@ The launcher follows Android in English, French, German, Spanish, Italian or Jap
 
 Use Windows x64 with .NET Framework 4.8 and internet access for the first dependency download. We recommend 16 GB RAM and 20 GB free on an SSD. The target phone needs Android 8.0 or later and **arm64-v8a**. Allow 4 GB free for replacing an HD pack.
 
-1. If using the locally prepared revision, check the Windows ZIP against `SHA256SUMS.txt` in PowerShell, then extract it to a short, writable path.
+1. Check the Windows ZIP against `SHA256SUMS.txt` in PowerShell, then extract it to a short, writable path.
 
    ```powershell
    Get-FileHash .\SporeCreatures-Recomp-Builder-1.0-Windows-x64.zip -Algorithm SHA256

@@ -2,7 +2,7 @@
 
 ## 1.0 · revision 1
 
-The Android launcher now follows the system language, with six translations and English fallback. The game keeps its independent language setting. The Windows x64 Builder starts in English. The [revised filenames and update instructions](RELEASE-1.0-r1.md) distinguish these packages from the [original downloads](docs/RELEASE-1.0.md#original-publication).
+The v1.0 downloads were updated on 16 December 2026 from [`0c8ada04a2a9a8e629040ad15063d9552c9d260a`](https://github.com/NoxiousGit/SporeCreatures-Recomp/commit/0c8ada04a2a9a8e629040ad15063d9552c9d260a). The original tag is unchanged. The Android launcher now follows the system language, with six translations and English fallback. The game keeps its independent language setting. The Windows x64 Builder starts in English. The [revised filenames and update instructions](RELEASE-1.0-r1.md) distinguish these packages from the [original downloads](docs/RELEASE-1.0.md#original-publication).
 
 ## 1.0 · v1.0
 

@@ -2,9 +2,9 @@
 
 [English](INSTALL.md) · [Compilation et dépannage](docs/BUILD.md) · [Documentation technique](docs/TECHNICAL.md) · [Signaler un problème](https://github.com/NoxiousGit/SporeCreatures-Recomp/issues)
 
-**[Version v1.0 d’origine](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/v1.0)** — Vérifiez `SporeCreatures-Recomp-Builder-1.0-Windows.zip` avec le fichier d’empreintes de cette publication. Son lanceur Android est en français.
+Téléchargez le [Builder Windows x64](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SporeCreatures-Recomp-Builder-1.0-Windows-x64.zip) et [SHA256SUMS.txt](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SHA256SUMS.txt).
 
-**Révision multilingue** — [Compilez le Builder](#compiler-le-builder) ou utilisez le ZIP Windows x64 préparé localement. Le Builder révisé s’ouvre en anglais. Cliquez sur **Français** pour suivre ce guide. Utilisez votre propre [IPA 1.0.1 autorisée](docs/BUILD.md#host-and-target). Pour une mise à jour, copiez votre dossier `.private/signing` existant à côté du nouvel exécutable avant de lancer la compilation. Installez l’APK par-dessus l’application existante sans effacer les données. Le pack HD installé reste utilisable.
+Le Builder révisé s’ouvre en anglais. Cliquez sur **Français** pour suivre ce guide. Utilisez votre propre [IPA 1.0.1 autorisée](docs/BUILD.md#host-and-target). Pour une mise à jour, copiez votre dossier `.private/signing` existant à côté du nouvel exécutable avant de lancer la compilation. Installez l’APK par-dessus l’application existante sans effacer les données. Le pack HD installé reste utilisable.
 
 Le lanceur suit la langue d’Android en anglais, français, allemand, espagnol, italien ou japonais. Pour toute autre langue, il s’affiche en anglais. **Langue du jeu** agit uniquement sur le jeu. **Automatique** retient la première langue compatible dans la liste Android, ou l’anglais à défaut. Vous pouvez aussi choisir manuellement.
 
@@ -12,7 +12,7 @@ Le lanceur suit la langue d’Android en anglais, français, allemand, espagnol,
 
 Prévoyez Windows x64 avec .NET Framework 4.8 et une connexion Internet pour le premier téléchargement des dépendances. Nous recommandons 16 Go de RAM et 20 Go libres sur SSD. Le téléphone doit prendre en charge **arm64-v8a** sous Android 8.0 ou plus récent. Réservez 4 Go libres pour remplacer un pack HD.
 
-1. Pour le ZIP de la révision locale, dans PowerShell, comparez l’empreinte du ZIP à la ligne correspondante de `SHA256SUMS.txt`. Extrayez ensuite le Builder dans un dossier accessible en écriture avec un chemin court.
+1. Dans PowerShell, comparez l’empreinte du ZIP à la ligne correspondante de `SHA256SUMS.txt`. Extrayez ensuite le Builder dans un dossier accessible en écriture avec un chemin court.
 
    ```powershell
    Get-FileHash .\SporeCreatures-Recomp-Builder-1.0-Windows-x64.zip -Algorithm SHA256
@@ -30,7 +30,7 @@ Transférez `SporeCreatures-HD-1.0.zip` sans le décompresser. Choisissez **Impo
 
 ## Compiler le Builder
 
-Sur la [branche principale](https://github.com/NoxiousGit/SporeCreatures-Recomp/tree/main), choisissez **Code → Download ZIP**. Extrayez les sources et ouvrez PowerShell dans le dossier contenant `Builder`. Exécutez les commandes suivantes.
+Téléchargez [SporeCreatures-Recomp-Builder-1.0-Sources.zip](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SporeCreatures-Recomp-Builder-1.0-Sources.zip) et vérifiez son empreinte. Extrayez les sources et ouvrez PowerShell dans le dossier contenant `Builder`. Exécutez les commandes suivantes.
 
 ```powershell
 powershell -NoProfile -File .\Builder\Build.ps1

@@ -16,7 +16,7 @@ The game supports tilt, optional touch steering, expanded landscape, six game la
 
 ## Original publication
 
-The [original v1.0 release](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/v1.0) and its three files remain at commit `b2d6540224caa81d831ca973f2214782347bc2fd`. That launcher is in French. For the multilingual launcher see the [revision notes](../RELEASE-1.0-r1.md). The following SHA-256 values apply only to the original downloads.
+The original v1.0 tag remains at `b2d6540224caa81d831ca973f2214782347bc2fd`. The [release downloads](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/v1.0) were replaced on 16 December 2026 with the [multilingual revision](../RELEASE-1.0-r1.md) from [`0c8ada04a2a9a8e629040ad15063d9552c9d260a`](https://github.com/NoxiousGit/SporeCreatures-Recomp/commit/0c8ada04a2a9a8e629040ad15063d9552c9d260a). Use [SHA256SUMS.txt](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SHA256SUMS.txt) to verify current files. The hashes below identify only the superseded files.
 
 ```text
 ed25f1d06e0249f3af79eef3b81747278e1a7182568476a7b7613171878ff5eb  SHA256SUMS.txt
