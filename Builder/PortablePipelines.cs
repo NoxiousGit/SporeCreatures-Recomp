@@ -64,6 +64,20 @@ namespace SporeBuilder
             return env;
         }
 
+        internal static IDisposable PrepareHD(Run run, bool atc, out IDictionary<string,string> environment)
+        {
+            var cache = Cache(run, true);
+            var guard = cache.Lock();
+            try
+            {
+                cache.PrepareHD(atc);
+                environment = cache.EnvironmentForTools;
+                cache.Measure();
+                return guard;
+            }
+            catch { guard.Dispose(); throw; }
+        }
+
         internal static IDisposable PrepareGame(Run run, bool isolated, out IDictionary<string, string> environment)
         {
             var cache = Cache(run, isolated);

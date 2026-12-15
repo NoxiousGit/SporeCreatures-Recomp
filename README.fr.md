@@ -6,13 +6,13 @@
 
 ## Installation
 
-Prévoir Windows x64 avec .NET Framework 4.8, idéalement 16 Go de RAM et 12 Go libres sur SSD. Le jeu exige Android 8.0 ou plus récent avec prise en charge ARM64. Prévoir 4 Go libres sur l’appareil si vous souhaitez remplacer un pack en conservant la génération précédente. Ces marges sont des recommandations.
+Prévoir Windows x64 avec .NET Framework 4.8, idéalement 16 Go de RAM et 20 Go libres avec HD sur SSD. Le jeu exige Android 8.0 ou plus récent avec prise en charge ARM64. Prévoir 4 Go libres sur l’appareil si vous souhaitez remplacer un pack en conservant la génération précédente. Ces marges sont des recommandations.
 
 1. Une fois la diffusion autorisée, télécharger le Builder Windows 1.0 et son fichier SHA256SUMS.txt depuis la version v1.0 de NoxiousGit/SporeCreatures-Recomp. Pour le moment, utiliser uniquement une copie locale autorisée. Comparer le résultat de `Get-FileHash .\SporeCreatures-Recomp-Builder-1.0-Windows.zip` à la ligne correspondante.
 2. Extraire dans un dossier accessible en écriture. Lancer `SporeCreatures-Recomp-Builder.exe`. Indiquer votre IPA 1.0.1 compatible et le dossier de destination. Cliquer sur **Générer l’APK Android 1.0**. Le premier démarrage télécharge et contrôle sept dépendances. Relancer après interruption pour reprendre les étapes validées.
 3. Sauvegarder en privé **.private/signing** à côté du Builder. La perte de cette clé empêche les mises à jour signées à l’identique. Ne pas désinstaller le jeu ni effacer ses données en cas de conflit de signature.
 4. Copier sur Android l’APK généré et la même IPA. Installer l’APK, puis choisir **Importer l’IPA** et **Jouer**. L’IPA fournit aussi les ressources originales à l’appareil. Elle reste à votre charge.
-5. Avec une copie autorisée du pack, choisir **Importer le ZIP**, sélectionner `SporeCreatures-HD-1.0.zip` sans le décompresser et attendre **Pack HD 1.0**. Cocher **HD** pour l’activer. **Vérifier**, **Remplacer** et **Supprimer** agissent sur le pack. Décocher HD rétablit le rendu historique.
+5. Pour obtenir le pack facultatif, cliquer sur **Générer le pack HD 1.0** dans le Builder avec la même IPA. Laisser ATC décoché pour reproduire la référence. Le Builder télécharge les outils et le modèle, puis utilise Vulkan ou le CPU. Copier le ZIP obtenu sur Android. Voir [la procédure HD](docs/HD.md). Dans le lanceur, choisir **Importer le ZIP**, sélectionner `SporeCreatures-HD-1.0.zip` sans le décompresser et attendre **Pack HD 1.0**. Cocher **HD** pour l’activer. **Vérifier**, **Remplacer** et **Supprimer** agissent sur le pack. Décocher HD rétablit le rendu historique.
 
 ## Réglages et dépannage
 

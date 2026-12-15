@@ -2,7 +2,7 @@
 
 ## Host and target
 
-Use Windows x64 with .NET Framework 4.8, PowerShell and HTTPS access to the dependency publishers on first use. A short writable SSD path, 16 GB RAM and 12 GB free are recommended, not measured minimums. Android requires API 26 or later and arm64-v8a. Allow 4 GB free for a staged pack replacement. High refresh requires a compatible display mode.
+Use Windows x64 with .NET Framework 4.8, PowerShell and HTTPS access to the dependency publishers on first use. A short writable SSD path, 16 GB RAM and 20 GB free including HD are recommended, not measured minimums. Android requires API 26 or later and arm64-v8a. Allow 4 GB free for a staged pack replacement. High refresh requires a compatible display mode.
 
 The one supported IPA is 75,922,360 bytes. Its SHA-256 is `1d2e54ecc5a109ab98ba1231558b939511bf9915d43c18200d2dc8be7721c21a`. Both the container and the executable must match the profile in `native-kit/recipe.json` beside the executable. A matching file next to the EXE is detected automatically. Other inputs must be picked explicitly and pass the same checks.
 
@@ -24,6 +24,8 @@ The source build uses the .NET Framework x64 C# compiler. Use the following opti
 ```
 
 Success produces SporeCreatures-Android.apk, native-receipt.json and SHA256SUMS.txt under a new android-apk folder. Copy the APK and IPA privately to Android. Check your local receipt, then follow the [launcher steps](../README.md#local-setup).
+
+See [optional HD generation](HD.md) for the separate local graphics step.
 
 ## Common issues
 

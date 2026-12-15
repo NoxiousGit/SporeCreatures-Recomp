@@ -18,7 +18,10 @@ def main():
     if sha(source)!=recipe['ipa']: raise ValueError("IPA changed")
     inputs={p.relative_to(kit).as_posix():sha(p) for p in sorted(kit.rglob('*')) if p.is_file()}
     tools=Path(os.environ['SPORE_BUILDER_CHECKPOINTS']).parent/'tools'
-    versions={p.name:sha(p/'.files-sha256') for p in sorted(tools.iterdir()) if (p/'.files-sha256').is_file()}
+    # Optional graphics tools must not invalidate a verified Android compilation.
+    required=('build-tools-36.0.0','ghidra-12.2','jdk25','ndk-r29-arm64',
+              'pillow-12.3.0-cp313','platform-36.1','python-3.13.15')
+    versions={name:sha(tools/name/'.files-sha256') for name in required}
     fingerprint=hashlib.sha256(json.dumps([inputs,versions],sort_keys=True).encode()).hexdigest()
     root=Path(os.environ['SPORE_BUILDER_CHECKPOINTS'])/fingerprint[:16]
     build=root/'build'

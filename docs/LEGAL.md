@@ -6,4 +6,10 @@ The [EA content policy](https://help.ea.com/en/articles/security-and-rules/ea-co
 
 Restoration, AI enlargement, format conversion and seam corrections do not establish rights over underlying art. The HD pack, logos, icon, texture and font atlases, screenshots, music and game code are excluded from these archives. The private pack requires separate permission. No public download is offered.
 
-La diffusion reste suspendue. Aucune autorisation de redistribuer le jeu, son code traduit, ses images restaurées ou ses marques n’a été établie. Les composants tiers conservent leurs licences. La licence des contributions originales reste à approuver.
+La diffusion reste suspendue. Aucune autorisation de redistribuer le jeu, son code traduit, ses images restaurées ou ses marques n’a été établie. Les composants tiers conservent leurs licences. La licence [MIT](../LICENSE) couvre uniquement les contributions originales dont NoxiousGit maîtrise les droits.
+
+## Scope of the MIT grant
+
+[MIT](../LICENSE) applies only to original code and documentation for which NoxiousGit controls the rights. It grants no rights to the input, generated game code, artwork, names, marks, restored content or external tools. Preserve [third-party notices](../CREDITS.md). Input-specific compatibility rules and the runtime still need review before public distribution. The historical settings label inside the generated pack does not license artwork.
+
+The [Real-ESRGAN project](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE) and [ncnn](https://github.com/Tencent/ncnn/blob/master/LICENSE.txt) carry BSD-style notices. The [Vulkan application](https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan/blob/master/LICENSE) and [Compressonator](https://github.com/GPUOpen-Tools/compressonator/blob/master/license/license.txt) have their own MIT notices. These notices alone do not establish independent redistribution rights for every weight, Qt library, runtime or bundled binary. The Builder obtains pinned packages directly from upstream. No project license is applied to those downloads.

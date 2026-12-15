@@ -24,7 +24,8 @@ namespace SporeBuilder
         private readonly Label status = new Label(), counter = new Label();
         private readonly StageBar progress = new StageBar();
         private readonly TableLayoutPanel grid = new TableLayoutPanel();
-        private Button cancel, language, apk, copyLog;
+        private readonly CheckBox cpu = new CheckBox { AutoSize = true }, atc = new CheckBox { AutoSize = true };
+        private Button hd, cancel, language, apk, copyLog;
         private string currentJournal;
         private CancellationTokenSource cancellation;
         private bool french = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
@@ -35,7 +36,7 @@ namespace SporeBuilder
             Text = "Spore Creatures Recomp Builder 1.0";
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(900, 635);
+            ClientSize = new Size(900, 700);
             MinimumSize = new Size(750, 510);
             BackColor = Ink; ForeColor = Light;
             Font = new Font("Segoe UI", 10);
@@ -145,6 +146,19 @@ namespace SporeBuilder
                 if (input.Length == 0) { SetStatus("Sélectionnez l’IPA 1.0.1.", "Select the 1.0.1 IPA."); return; }
                 await StartAction((output, run) => Game.Build(input, output, run));
             }, true);
+            var options = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
+            hd = ButtonOf("Générer le pack HD 1.0", "Build HD pack 1.0", async (s,e) =>
+            {
+                string input = ipa.Text.Trim();
+                if (input.Length == 0) { SetStatus("Sélectionnez l’IPA 1.0.1.", "Select the 1.0.1 IPA."); return; }
+                bool useCpu = cpu.Checked, useAtc = atc.Checked;
+                await StartAction((output, run) => Game.Build(input,output,run,true,true,useCpu,useAtc));
+            });
+            Bind(cpu,"Forcer le CPU (lent)","Force CPU (slow)");
+            Bind(atc,"Ajouter ATC (facultatif)","Include ATC (optional)");
+            cpu.Margin = atc.Margin = new Padding(12,10,0,0);
+            options.Controls.AddRange(new Control[] {hd,cpu,atc});
+            Add(options);
             cancel = ButtonOf("Annuler", "Cancel", (s, e) => CancelAction());
             copyLog = ButtonOf("Copier le journal", "Copy log", (s, e) => CopyLog());
             copyLog.Enabled = false;
@@ -259,7 +273,7 @@ namespace SporeBuilder
             if (path.Length == 0) { SetStatus("Sélectionnez une destination.", "Select an output folder."); return; }
             cancellation = new CancellationTokenSource();
             var token = cancellation.Token;
-            apk.Enabled = false;
+            apk.Enabled = hd.Enabled = atc.Enabled = cpu.Enabled = false;
             ipa.ReadOnly = destination.ReadOnly = true;
             cancel.Visible = true; cancel.Enabled = true;
             currentJournal = null;
@@ -299,7 +313,7 @@ namespace SporeBuilder
             finally
             {
                 cancellation.Dispose(); cancellation = null;
-                apk.Enabled = true;
+                apk.Enabled = hd.Enabled = atc.Enabled = cpu.Enabled = true;
                 ipa.ReadOnly = destination.ReadOnly = false;
                 cancel.Enabled = false; cancel.Visible = false;
             }

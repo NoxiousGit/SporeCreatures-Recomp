@@ -11,3 +11,10 @@ See Builder/portable/ToolCache.cs and Builder/DependencyProfiles.cs for the exac
 | ghidra-12.2 | 569712708 | 2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67 |
 | python-3.13.15 | 11009825 | d1f04d990aee1253d8569e8e5104e30fa9f5fa830899f14843448872d936a2cf |
 | pillow-12.3.0-cp313 | 7239691 | 1cca606cd25738df4ed873d5ad46bbdb3d83b5cbca291f6b4ff13a4df6b0bbe8 |
+| numpy-2.5.5 | 12573354 | e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68 |
+| opencv_python_headless-5.1.0.95 | 47789463 | 2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa |
+| ncnn-1.0.20261020 | 7103711 | 6d7a6572d289d508f03f0fa490a2c6702f6d4efac56ead2d1c454a6d1e3e68c9 |
+| realesrgan-0.2.5.0 | 45474481 | abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d |
+| compressonator-4.5.52 | 65898132 | 49ca7c85e299fc104878aef82470d731a7c853cfb5facd879e9bc633fb48a444 |
+
+The APK uses the first seven packages. HD shares Python and Pillow and adds NumPy, OpenCV, ncnn and the [official Windows release](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0). Only ATC needs Compressonator. Builder/hd/inference.py additionally pins the x4plus parameters, weights and executable. Packages stay in the local cache under their respective terms.

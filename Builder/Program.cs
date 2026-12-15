@@ -61,6 +61,19 @@ namespace SporeBuilder
                     string result;
                     switch (args[1])
                     {
+                        case "prepare-hd":
+                            if (args.Length != 3 && (args.Length != 4 || args[3] != "--atc")) return 64;
+                            System.Collections.Generic.IDictionary<string,string> hdEnv;
+                            using (PortablePipelines.PrepareHD(run, args.Length == 4, out hdEnv))
+                                result = "HD tools ready";
+                            break;
+                        case "hd":
+                            if (args.Length < 5 || args.Length > 7) return 64;
+                            foreach (var flag in System.Linq.Enumerable.Skip(args,5))
+                                if (flag != "--atc" && flag != "--cpu") return 64;
+                            result = Game.Build(args[3], args[4], run, true, true,
+                                Array.IndexOf(args,"--cpu",5) >= 0, Array.IndexOf(args,"--atc",5) >= 0);
+                            break;
                         case "prepare":
                             if (args.Length != 3) return 64;
                             System.Collections.Generic.IDictionary<string,string> env;
