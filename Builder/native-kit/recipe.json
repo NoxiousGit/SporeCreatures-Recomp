@@ -1,0 +1,14 @@
+{
+  "recipe": 1,
+  "ipa": "1d2e54ecc5a109ab98ba1231558b939511bf9915d43c18200d2dc8be7721c21a",
+  "member": "Payload/Spore2.app/Spore2",
+  "binary": "abc940acd56e2ec6a732802abbdc810034d11f8791758fc3e878de84584c72b4",
+  "lower": "7b119dbc969ee1daba01feb15b6bd38e2cec15f6fef6df0ff7e9e5792f424320",
+  "exporter": "97f403c4b2f5f3621be5da1af148b42df8e8829fe2c77ba556074849f9f9edc0",
+  "ghidra": "12.2",
+  "ndk": "29.0.14206865",
+  "target": "aarch64-linux-android26",
+  "version": "1.0",
+  "tag": "v1.0",
+  "pack": "SporeCreatures-HD-1.0.zip"
+}
