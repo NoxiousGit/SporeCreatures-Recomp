@@ -14,9 +14,23 @@ The game supports tilt, optional touch steering, expanded landscape, six game la
 - The CPU pack passed Android import and six PC scene checks. Its pixels can differ from Vulkan output. Optional ATC compression is lossy.
 - Preserve the signing folder for Android updates. A different certificate cannot update an existing installation in place.
 
+## Current downloads
+
+Use the [revision 2 files](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/v1.0) and the source commit linked in the GitHub release notes. The [multilingual launcher](../RELEASE-1.0-r2.md) includes the updated HD pack row. The original Git tag is unchanged.
+
 ## Original publication
 
-The original v1.0 tag remains at `b2d6540224caa81d831ca973f2214782347bc2fd`. The [release downloads](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/v1.0) were replaced on 16 December 2026 with the [multilingual revision](../RELEASE-1.0-r1.md) from [`0c8ada04a2a9a8e629040ad15063d9552c9d260a`](https://github.com/NoxiousGit/SporeCreatures-Recomp/commit/0c8ada04a2a9a8e629040ad15063d9552c9d260a). Use [SHA256SUMS.txt](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SHA256SUMS.txt) to verify current files. The hashes below identify only the superseded files.
+The following historical hashes identify superseded downloads only. The v1.0 tag is still at `b2d6540224caa81d831ca973f2214782347bc2fd`.
+
+### Revision 1 · 0c8ada0
+
+```text
+3bc9956f89ad3834661bf77574452f401797cf9cd813ce772908c865f3941e72  SHA256SUMS.txt
+90d38a3ce28e1d8535489fc66c966c2864afc849903caf3d08adfe702685c7e4  SporeCreatures-Recomp-Builder-1.0-Sources.zip
+c546e10990ad2e09fbd90be63bd01d6c29f3b019abb7eb8444a8caa62cd4399e  SporeCreatures-Recomp-Builder-1.0-Windows-x64.zip
+```
+
+### Initial files
 
 ```text
 ed25f1d06e0249f3af79eef3b81747278e1a7182568476a7b7613171878ff5eb  SHA256SUMS.txt

@@ -8,7 +8,7 @@ Sélectionnez votre IPA et le dossier de destination, puis générez et signez l
 
 [Builder 1.0 · Windows x64](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SporeCreatures-Recomp-Builder-1.0-Windows-x64.zip) · [Sources](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SporeCreatures-Recomp-Builder-1.0-Sources.zip) · [SHA-256](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SHA256SUMS.txt)
 
-[English](README.md) · [Installation](INSTALL.fr.md) · [Notes de version](RELEASE-1.0-r1.fr.md) · [Crédits et licences](CREDITS.md)
+[English](README.md) · [Installation](INSTALL.fr.md) · [Notes de version](RELEASE-1.0-r2.fr.md) · [Crédits et licences](CREDITS.md)
 
 Portage communautaire non officiel, sans affiliation ni approbation d’Electronic Arts ou de ses concédants.
 

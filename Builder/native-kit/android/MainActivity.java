@@ -40,7 +40,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private GraphicsPackStore packs;
     private Button importPack, verifyPack, removePack;
     private CheckBox hd;
-    private TextView packStatus, title;
+    private TextView title;
     private ImageView logo, icon;
     private boolean installed, packValid, testing, autoLaunch;
     private Button languageButton;
@@ -283,14 +283,22 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 return next ? LauncherText.ENABLED.text() : LauncherText.ORIGINAL.text();
             });
         });
-        pack.addView(hd);
+        hd.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        pack.addView(hd,new LinearLayout.LayoutParams(0,-2,1));
         icon = new ImageView(this);
         icon.setVisibility(View.GONE);
-        pack.addView(icon,new LinearLayout.LayoutParams(dp(36),dp(36)));
-        packStatus = label("",14,0xffd3edff);
-        packStatus.setPadding(dp(8),0,0,0);
-        packStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        pack.addView(packStatus,new LinearLayout.LayoutParams(0,-2,1));
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        icon.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0,0,view.getWidth(),view.getHeight(),dp(7));
+            }
+        });
+        icon.setClipToOutline(true);
+        var thumbnail = new LinearLayout.LayoutParams(dp(32),dp(32));
+        thumbnail.setMarginStart(dp(12));
+        thumbnail.setMarginEnd(dp(8));
+        pack.addView(icon,thumbnail);
         right.addView(pack);
         LinearLayout actions = new LinearLayout(this);
         if (stacked) actions.setOrientation(LinearLayout.VERTICAL);
@@ -497,7 +505,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 installed = present;
                 packValid = loaded != null;
                 hd.setChecked(packValid && loaded.enabled);
-                packStatus.setText(packValid ? loaded.title : present ? LauncherText.DAMAGED.text() : LauncherText.NO_PACK.text());
+                hd.setText(packValid ? loaded.title : "HD · " +
+                        (present ? LauncherText.DAMAGED.text() : LauncherText.NO_PACK.text()));
                 importPack.setText(present ? LauncherText.REPLACE.text() : LauncherText.ZIP.text());
                 logo.setImageBitmap(mark);
                 logo.setVisibility(mark == null ? View.GONE : View.VISIBLE);

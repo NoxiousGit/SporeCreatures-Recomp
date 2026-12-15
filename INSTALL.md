@@ -26,7 +26,7 @@ Use Windows x64 with .NET Framework 4.8 and internet access for the first depend
 
 In the Builder, select the same IPA and choose **Build HD pack 1.0**. Leave both options unchecked for the reference settings. The first HD run downloads the additional tools and model. Restart with the same cache to resume interrupted work.
 
-Transfer `SporeCreatures-HD-1.0.zip` without extracting it. Choose **Import ZIP** or **Replace**, wait for **HD Pack 1.0**, then enable **HD**. Clear **HD** to return to the original renderer. The [HD guide](docs/HD.md) covers CPU mode, cache recovery and optional lossy ATC compression.
+Transfer `SporeCreatures-HD-1.0.zip` without extracting it. Choose **Import ZIP** or **Replace**, check that **HD Pack 1.0** is selected. Clear the checkbox to return to the original renderer. The [HD guide](docs/HD.md) covers CPU mode, cache recovery and optional lossy ATC compression.
 
 ## Measured build times
 

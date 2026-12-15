@@ -6,7 +6,7 @@ Use an authorized copy of the supported IPA and only process material you have t
 
 Select the IPA and destination, then choose **Build HD pack 1.0**. Leave both checkboxes clear for the reference settings. The first HD run downloads about 131 MB, or about 113 MB if Python and Pillow are already cached. Keep several GB of free scratch space on a local SSD. The Builder checks the pinned package sizes and SHA-256 digests before use. The APK build is a separate action.
 
-Copy only `SporeCreatures-HD-1.0.zip` from the new output folder to Android for the HD step. Keep the ZIP intact. Use **Import ZIP** or **Replace**, wait for **HD Pack 1.0**, then enable **HD**. Clearing HD restores the historical renderer. Replacing a pack preserves save data.
+Copy only `SporeCreatures-HD-1.0.zip` from the new output folder to Android for the HD step. Keep the ZIP intact. Use **Import ZIP** or **Replace**, then check that **HD Pack 1.0** is selected. Clearing the checkbox restores the historical renderer. Replacing a pack preserves save data.
 
 ## Command line
 
@@ -36,4 +36,4 @@ Reopen the same kit after interruption. Verified stages, inference results and f
 
 Sélectionner la même IPA et cliquer sur **Générer le pack HD 1.0**. Laisser les deux cases décochées pour la référence. Real-ESRGAN choisit automatiquement son GPU Vulkan par défaut. En cas d’échec, le calcul continue sur le CPU. **Forcer le CPU (lent)** utilise les mêmes poids avec une précision différente. **Ajouter ATC (facultatif)** conserve les fichiers RGBA et ajoute des données compressées avec pertes. Le résultat peut donc différer visuellement.
 
-Relancer avec le même cache après interruption. Le fichier `hd-receipt.json` indique l’empreinte du ZIP et sa correspondance exacte avec la référence dans `reference_zip`. Copier le ZIP privé sans le décompresser sur Android, puis choisir **Importer le ZIP** ou **Remplacer**. Vérifier le libellé **Pack HD 1.0** et activer **HD**. Ne diffuser ni le résultat ni le cache.
+Relancer avec le même cache après interruption. Le fichier `hd-receipt.json` indique l’empreinte du ZIP et sa correspondance exacte avec la référence dans `reference_zip`. Copier le ZIP privé sans le décompresser sur Android, puis choisir **Importer le ZIP** ou **Remplacer**. Vérifier que **Pack HD 1.0** est coché. Ne diffuser ni le résultat ni le cache.

@@ -26,7 +26,7 @@ Prévoyez Windows x64 avec .NET Framework 4.8 et une connexion Internet pour le 
 
 Dans le Builder, choisissez la même IPA puis **Générer le pack HD 1.0**. Laissez les deux cases décochées pour les réglages de référence. La première génération télécharge les outils et le modèle supplémentaires. En cas d’interruption, relancez avec le même cache.
 
-Transférez `SporeCreatures-HD-1.0.zip` sans le décompresser. Choisissez **Importer le ZIP** ou **Remplacer**, attendez **Pack HD 1.0**, puis cochez **HD**. Décochez **HD** pour revenir au rendu historique. Le [guide HD](docs/HD.md) détaille le mode CPU, la reprise et la compression ATC facultative avec pertes.
+Transférez `SporeCreatures-HD-1.0.zip` sans le décompresser. Choisissez **Importer le ZIP** ou **Remplacer**, puis vérifiez que **Pack HD 1.0** est coché. Décochez cette case pour revenir au rendu historique. Le [guide HD](docs/HD.md) détaille le mode CPU, la reprise et la compression ATC facultative avec pertes.
 
 ## Compiler le Builder
 
