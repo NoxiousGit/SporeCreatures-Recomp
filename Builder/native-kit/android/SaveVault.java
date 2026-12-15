@@ -17,7 +17,7 @@ final class SaveVault {
             for(Path p:entries) {
                 String name=p.getFileName().toString();
                 if(name.equals(INDEX))continue;
-                if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS))throw new IOException("Fichier inattendu");
+                if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS))throw new LauncherText.Failure(LauncherText.UNEXPECTED.text());
                 StringBuilder hex=new StringBuilder();
                 for(byte b:sha.digest(Files.readAllBytes(p)))hex.append(String.format("%02x",b&255));
                 list.put(name,hex+"  "+name+"\n");
@@ -36,11 +36,11 @@ final class SaveVault {
                 for(Path p:entries)if(!p.getFileName().toString().equals(INDEX))
                     Files.copy(p,temp.resolve(p.getFileName()));
             }
-            if(!Arrays.equals(expected,manifest(temp)))throw new IOException("Copie incomplète");
+            if(!Arrays.equals(expected,manifest(temp)))throw new LauncherText.Failure(LauncherText.COPY.text());
             Files.write(temp.resolve(INDEX),expected,StandardOpenOption.CREATE_NEW);
             Files.move(temp,target,StandardCopyOption.ATOMIC_MOVE);
         }
         if(!Arrays.equals(manifest(target),Files.readAllBytes(target.resolve(INDEX))))
-            throw new IOException("Échec de vérification de la sauvegarde");
+            throw new LauncherText.Failure(LauncherText.SAVE_ERROR.text());
     }
 }

@@ -21,10 +21,10 @@ final class IpaVerifier {
             try {
                 size = Long.parseLong(properties.getProperty("size", ""));
             } catch (NumberFormatException error) {
-                throw new IOException("Profil IPA illisible.", error);
+                throw new LauncherText.Failure(LauncherText.PROFILE_READ.text(), error);
             }
             if (version == null || version.isEmpty() || size <= 0 || !sha256.matches("[0-9a-f]{64}")) {
-                throw new IOException("Profil IPA incomplet.");
+                throw new LauncherText.Failure(LauncherText.PROFILE_SHORT.text());
             }
         }
     }
@@ -36,27 +36,27 @@ final class IpaVerifier {
         try {
             digest = MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException error) {
-            throw new IllegalStateException("SHA-256 indisponible.", error);
+            throw new IllegalStateException(LauncherText.SHA.text(), error);
         }
         byte[] buffer = new byte[64 * 1024];
         long count = 0;
         while (count < profile.size) {
             int read = stream.read(buffer, 0, (int) Math.min(buffer.length, profile.size - count));
             if (read <= 0) {
-                throw new IOException("Archive incomplète. Taille attendue : " + profile.size + " octets.");
+                throw new LauncherText.Failure(LauncherText.TOO_SMALL.format(profile.size));
             }
             digest.update(buffer, 0, read);
             count += read;
         }
         if (stream.read() != -1) {
-            throw new IOException("Archive trop grande. Taille attendue : " + profile.size + " octets.");
+            throw new LauncherText.Failure(LauncherText.TOO_LARGE.format(profile.size));
         }
         StringBuilder hash = new StringBuilder(64);
         for (byte value : digest.digest()) {
             hash.append(String.format(Locale.ROOT, "%02x", value & 0xff));
         }
         if (!profile.sha256.contentEquals(hash)) {
-            throw new IOException("Empreinte différente du profil v" + profile.version + ".\nSHA-256 lu : " + hash);
+            throw new LauncherText.Failure(LauncherText.BAD_HASH.format(profile.version) + "\nSHA-256 " + hash);
         }
         return hash.toString();
     }

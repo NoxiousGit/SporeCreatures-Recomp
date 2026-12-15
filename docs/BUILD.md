@@ -8,7 +8,7 @@ The one supported IPA is 75,922,360 bytes. Its SHA-256 is `1d2e54ecc5a109ab98ba1
 
 ## From source
 
-Extract SporeCreatures-Recomp-Sources-1.0.zip and run from the repository root in PowerShell.
+For the multilingual launcher, use **Code → Download ZIP** on the [main branch](https://github.com/NoxiousGit/SporeCreatures-Recomp/tree/main), or clone that branch. The original v1.0 release predates the translations. If you have the locally prepared `SporeCreatures-Recomp-Builder-1.0-Sources.zip`, it contains the same revision. Extract and run from the folder containing `Builder` in PowerShell.
 
 ```powershell
 powershell -NoProfile -File .\Builder\Build.ps1
@@ -23,7 +23,7 @@ The source build uses the .NET Framework x64 C# compiler. Use the following opti
 .\SporeCreatures-Recomp-Builder.exe --cli apk build.log .\game.ipa .\result --isolated | Out-Null
 ```
 
-Success produces SporeCreatures-Android.apk, native-receipt.json and SHA256SUMS.txt under a new android-apk folder. Copy the APK and IPA privately to Android. Check your local receipt, then follow the [launcher steps](../README.md#local-setup).
+Success produces SporeCreatures-Android.apk, native-receipt.json and SHA256SUMS.txt under a new android-apk folder. Copy the APK and IPA privately to Android. Check your local receipt, then follow the [launcher steps](../INSTALL.md#local-setup).
 
 See [optional HD generation](HD.md) for the separate local graphics step.
 

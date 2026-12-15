@@ -2,7 +2,6 @@ package org.sporecreatures.recomp;
 
 /** Language codes compared by Core_GetSystemLanguage. */
 final class GameLanguage {
-    static final String[] LABELS = {"Automatique","Français","English","Deutsch","Español","Italiano","日本語"};
     static final String[] CODES = {"auto","fr","en","de","es","it","ja"};
 
     static int index(String code) {

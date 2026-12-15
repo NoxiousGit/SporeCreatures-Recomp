@@ -63,7 +63,7 @@ final class GameFiles {
             int n;
             while ((n = input.read(buffer)) != -1) {
                 count += n;
-                if (count > limit) throw new IOException("Taille maximale dépassée.");
+                if (count > limit) throw new LauncherText.Failure(LauncherText.SIZE.text());
                 out.write(buffer, 0, n);
             }
         }
@@ -93,18 +93,18 @@ final class GameFiles {
                     String relative = entry.getName().substring(PREFIX.length());
                     Path target = stage.resolve(relative).normalize();
                     if (relative.contains("\\") || !target.startsWith(stage) || target.equals(stage)) {
-                        throw new IOException("Chemin invalide dans l’archive.");
+                        throw new LauncherText.Failure(LauncherText.PATH.text());
                     }
                     Files.createDirectories(target.getParent());
                     try (InputStream stream = zip.getInputStream(entry)) {
                         long size = copy(stream, target, buffer, remaining);
-                        if (size != entry.getSize()) throw new IOException("Fichier incomplet.");
+                        if (size != entry.getSize()) throw new LauncherText.Failure(LauncherText.SHORT_FILE.text());
                         remaining -= size;
                     }
                 }
             }
             if (!complete(stage)) {
-                throw new IOException("Contenu du jeu incomplet.");
+                throw new LauncherText.Failure(LauncherText.SHORT_GAME.text());
             }
             Files.createFile(stage.resolve(".import-" + profile.sha256));
             // Previous successful imports are never replaced. Only incomplete caches are rebuilt.

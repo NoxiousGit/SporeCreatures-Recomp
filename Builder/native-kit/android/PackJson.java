@@ -26,7 +26,7 @@ final class PackJson {
         return (Map<?,?>)value;
     }
 
-    private static IOException invalid() { return new IOException("Manifeste JSON invalide."); }
+    private static IOException invalid() { return new LauncherText.Failure(LauncherText.JSON_ERROR.text()); }
 
     private int skip() {
         while (pos < text.length()) {

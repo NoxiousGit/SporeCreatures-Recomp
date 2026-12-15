@@ -205,7 +205,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         });
         testing = this instanceof HdTestActivity;
         LinearLayout content = new LinearLayout(this);
-        boolean columns = getResources().getConfiguration().screenWidthDp >= 650;
+        var config = getResources().getConfiguration();
+        boolean columns = config.screenWidthDp >= 650 * Math.max(1f, config.fontScale);
         content.setOrientation(columns ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER);
         content.setBaselineAligned(false);
@@ -225,7 +226,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         left.addView(logo,new LinearLayout.LayoutParams(-1,dp(74)));
         title = label("Spore Creatures",23,0xffffffff);
         left.addView(title);
-        TextView version = label(testing ? "PROFIL DE TEST" : "RECOMP   ·   1.0",13,0xffa5ed6d);
+        TextView version = label(testing ? LauncherText.TEST_PROFILE.text() : "RECOMP   ·   1.0",13,0xffa5ed6d);
         version.setLetterSpacing(.12f);
         version.setGravity(Gravity.CENTER);
         left.addView(version);
@@ -234,38 +235,40 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         status.setPadding(0,dp(6),0,dp(6));
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         left.addView(status,new LinearLayout.LayoutParams(-1,-2));
-        start = action("Jouer",v -> launch());
+        start = action(LauncherText.PLAY.text(),v -> launch());
         start.setBackgroundColor(0xffa5ed6d);
         start.setTextColor(0xff092647);
         start.setTextSize(18);
         left.addView(start,new LinearLayout.LayoutParams(-1,-2));
-        select = action("Importer l’IPA",v -> pick(PICK_IPA));
+        select = action(LauncherText.IPA.text(),v -> pick(PICK_IPA));
         left.addView(select,new LinearLayout.LayoutParams(-1,-2));
-        TextView legal = label("Portage communautaire non officiel, sans affiliation ni approbation d’Electronic Arts ou de ses concédants.",12,0xffcce5f5);
+        TextView legal = label(LauncherText.NOTICE.text(),12,0xffcce5f5);
         legal.setGravity(Gravity.CENTER);
         legal.setPadding(0,dp(5),0,0);
         left.addView(legal,new LinearLayout.LayoutParams(-1,-2));
-        right.addView(label("Affichage et commandes",16,0xff8deaff));
+        right.addView(label(LauncherText.CONTROLS.text(),16,0xff8deaff));
         RadioGroup rates = new RadioGroup(this);
         rates.setOrientation(LinearLayout.HORIZONTAL);
-        original=rate(rates,"36 i/s");
-        sixty=rate(rates,"60 i/s");
-        fast=rate(rates,"120 i/s");
+        original=rate(rates,"36 FPS");
+        sixty=rate(rates,"60 FPS");
+        fast=rate(rates,"120 FPS");
         right.addView(rates);
+        boolean stacked = config.screenWidthDp < 480 * Math.max(1f, config.fontScale);
         LinearLayout controls = new LinearLayout(this);
-        lateral = option("Joystick tactile");
-        expanded = option("Plein écran élargi");
-        controls.addView(lateral,new LinearLayout.LayoutParams(0,-2,1));
-        controls.addView(expanded,new LinearLayout.LayoutParams(0,-2,1));
+        if (stacked) controls.setOrientation(LinearLayout.VERTICAL);
+        lateral = option(LauncherText.PAD.text());
+        expanded = option(LauncherText.WIDE.text());
+        controls.addView(lateral,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,1));
+        controls.addView(expanded,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,1));
         right.addView(controls);
         languageButton = action("",v -> new android.app.AlertDialog.Builder(this)
-                .setTitle("Langue du jeu")
-                .setSingleChoiceItems(GameLanguage.LABELS,languageIndex,(dialog,choice) -> {
+                .setTitle(LauncherText.LANGUAGE.text())
+                .setSingleChoiceItems(LauncherText.languageNames(),languageIndex,(dialog,choice) -> {
                     dialog.dismiss();
                     selectLanguage(choice);
                     if (!testing) getSharedPreferences("display",MODE_PRIVATE).edit()
                             .putString("language",GameLanguage.CODES[choice]).apply();
-                }).setNegativeButton("Annuler",null).show());
+                }).setNegativeButton(LauncherText.CANCEL.text(),null).show());
         right.addView(languageButton,new LinearLayout.LayoutParams(-1,-2));
         View rule = new View(this);
         rule.setBackgroundColor(0xff2e5973);
@@ -275,9 +278,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         hd = option("HD");
         hd.setOnClickListener(v -> {
             boolean next = hd.isChecked();
-            updatePack(next ? "Activation du pack…" : "Désactivation…", () -> {
+            updatePack(next ? LauncherText.ENABLING.text() : LauncherText.DISABLING.text(), () -> {
                 packs.toggle(next);
-                return next ? "HD activée." : "Rendu original.";
+                return next ? LauncherText.ENABLED.text() : LauncherText.ORIGINAL.text();
             });
         });
         pack.addView(hd);
@@ -290,22 +293,23 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         pack.addView(packStatus,new LinearLayout.LayoutParams(0,-2,1));
         right.addView(pack);
         LinearLayout actions = new LinearLayout(this);
-        importPack = action("Importer le ZIP", v -> pick(PICK_PACK));
-        verifyPack = action("Vérifier", v -> updatePack("Vérification…",() -> {
-            if (packs.inspect(true) == null) throw new IOException("Pack absent.");
-            return "Intégrité du pack vérifiée.";
+        if (stacked) actions.setOrientation(LinearLayout.VERTICAL);
+        importPack = action(LauncherText.ZIP.text(), v -> pick(PICK_PACK));
+        verifyPack = action(LauncherText.VERIFY.text(), v -> updatePack(LauncherText.VERIFYING.text(),() -> {
+            if (packs.inspect(true) == null) throw new LauncherText.Failure(LauncherText.ABSENT.text());
+            return LauncherText.VERIFIED.text();
         }));
-        removePack = action("Supprimer", v -> new android.app.AlertDialog.Builder(this)
-                .setTitle("Supprimer le pack HD ?")
-                .setMessage("Les sauvegardes et les fichiers du jeu seront conservés.")
-                .setNegativeButton("Annuler",null)
-                .setPositiveButton("Supprimer",(dialog,which) -> updatePack("Suppression…",() -> {
+        removePack = action(LauncherText.REMOVE.text(), v -> new android.app.AlertDialog.Builder(this)
+                .setTitle(LauncherText.CONFIRM.text())
+                .setMessage(LauncherText.KEEP.text())
+                .setNegativeButton(LauncherText.CANCEL.text(),null)
+                .setPositiveButton(LauncherText.REMOVE.text(),(dialog,which) -> updatePack(LauncherText.REMOVING.text(),() -> {
                     packs.remove();
-                    return "Pack supprimé.";
+                    return LauncherText.REMOVED.text();
                 })).show());
-        actions.addView(importPack,new LinearLayout.LayoutParams(0,-2,4));
-        actions.addView(verifyPack,new LinearLayout.LayoutParams(0,-2,3));
-        actions.addView(removePack,new LinearLayout.LayoutParams(0,-2,3));
+        actions.addView(importPack,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,4));
+        actions.addView(verifyPack,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,3));
+        actions.addView(removePack,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,3));
         right.addView(actions);
         root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->refresh());
         root.addView(panel,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
@@ -348,14 +352,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             }
         } catch (IOException error) {
             files = null;
-            status.setText("Profil inaccessible. " + error.getMessage());
+            status.setText(LauncherText.PROFILE.describe(error));
             refresh();
             return;
         }
-        updatePack("Vérification locale…", () -> {
+        updatePack(LauncherText.CHECK.text(), () -> {
             if (override != null) {
                 if (selected < 0 || !settings.edit().putString("language",override).commit())
-                    throw new IOException("Impossible d’enregistrer cette langue.");
+                    throw new LauncherText.Failure(LauncherText.SAVE_LANGUAGE.text());
                 Log.i(TAG,"setLanguage="+override+" saved");
             }
             if (testing && state == null && args.getBooleanExtra("hdFormats",false)) {
@@ -365,16 +369,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             packs.recover();
             if (testing && state == null && args.getBooleanExtra("hdImport",false)) {
                 java.io.File external = getExternalFilesDir(null);
-                if (external == null) throw new IOException("Stockage indisponible.");
+                if (external == null) throw new LauncherText.Failure(LauncherText.STORAGE.text());
                 try (InputStream input = Files.newInputStream(external.toPath().resolve("test.zip"))) {
                     packs.install(input);
                 }
             } else if (packs.present()) packs.inspect(true);
             if (testing && args.getBooleanExtra("hdOn",false)) {
                 GraphicsPackStore.Installed current = packs.inspect(false);
-                if (current == null || !current.enabled) throw new IOException("Activez le pack pour ce profil.");
+                if (current == null || !current.enabled) throw new LauncherText.Failure(LauncherText.ACTIVATE.text());
             }
-            return files.ready() ? "IPA 1.0.1 vérifiée." : "Importez votre IPA locale 1.0.1.";
+            return files.ready() ? LauncherText.READY.text() : LauncherText.NEED_IPA.text();
         });
     }
 
@@ -387,9 +391,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     }
     private void selectLanguage(int choice) {
         languageIndex = choice;
-        String name = GameLanguage.LABELS[choice];
-        if (choice == 0) name += " ("+GameLanguage.LABELS[GameLanguage.index(gameLanguage())]+")";
-        languageButton.setText("Langue du jeu · "+name);
+        String name = LauncherText.languageNames()[choice];
+        if (choice == 0) name += " ("+LauncherText.languageNames()[GameLanguage.index(gameLanguage())]+")";
+        languageButton.setText(LauncherText.LANGUAGE.text()+" · "+name);
     }
     private LinearLayout card() {
         LinearLayout view = new LinearLayout(this);
@@ -412,6 +416,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private Button action(String label, View.OnClickListener onClick) {
         Button button = new Button(this);
         button.setAllCaps(false);
+        button.setSingleLine(false);
+        button.setEllipsize(null);
         button.setText(label);
         button.setMinHeight(dp(48));
         button.setOnClickListener(onClick);
@@ -427,7 +433,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .setType(kind == PICK_IPA ? "*/*" : "application/zip")
                 .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_LOCAL_ONLY,true);
-        startActivityForResult(picker,kind);
+        try {
+            startActivityForResult(picker,kind);
+        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+            status.setText(LauncherText.FILE_ACCESS.text());
+        }
     }
 
     private interface Change { String apply() throws IOException; }
@@ -461,7 +471,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             } catch (IOException | RuntimeException error) {
                 failed = true;
                 Log.w(TAG,"HD operation failed",error);
-                message = "Échec HD. " + error.getMessage();
+                message = LauncherText.HD_ERROR.describe(error);
                 try {
                     // Failed replacement must preserve the working pack. If the
                     // installed copy itself is corrupt, disable it before play.
@@ -469,10 +479,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 } catch (IOException | RuntimeException corrupt) {
                     try { packs.toggle(false); }
                     catch (IOException unavailable) {
-                        runOnUiThread(() -> status.setText("Impossible de désactiver le pack."));
+                        runOnUiThread(() -> status.setText(LauncherText.DISABLE_ERROR.text()));
                         return;
                     }
-                    message = "Pack endommagé. Rendu original.";
+                    message = LauncherText.RESTORED.text();
                 }
             }
             boolean present = packs.present();
@@ -487,8 +497,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 installed = present;
                 packValid = loaded != null;
                 hd.setChecked(packValid && loaded.enabled);
-                packStatus.setText(packValid ? loaded.title : present ? "Pack endommagé" : "Aucun pack installé");
-                importPack.setText(present ? "Remplacer" : "Importer le ZIP");
+                packStatus.setText(packValid ? loaded.title : present ? LauncherText.DAMAGED.text() : LauncherText.NO_PACK.text());
+                importPack.setText(present ? LauncherText.REPLACE.text() : LauncherText.ZIP.text());
                 logo.setImageBitmap(mark);
                 logo.setVisibility(mark == null ? View.GONE : View.VISIBLE);
                 title.setVisibility(mark == null ? View.VISIBLE : View.GONE);
@@ -596,26 +606,26 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         Uri selected = data.getData();
         if (!"content".equals(selected.getScheme())) return;
         if (code == PICK_PACK) {
-            updatePack("Contrôle du ZIP et de ses empreintes…", () -> {
+            updatePack(LauncherText.CHECK_ZIP.text(), () -> {
                 try (InputStream stream = getContentResolver().openInputStream(selected)) {
-                    if (stream == null) throw new IOException("ZIP inaccessible.");
+                    if (stream == null) throw new LauncherText.Failure(LauncherText.ZIP_ACCESS.text());
                     packs.install(stream);
                 }
-                return "Pack vérifié et activé.";
+                return LauncherText.INSTALLED.text();
             });
             return;
         }
         busy = true;
         refresh();
-        status.setText("Vérification SHA-256 et installation locale…");
+        status.setText(LauncherText.INSTALLING.text());
         WORK.execute(() -> {
             try (InputStream stream = getContentResolver().openInputStream(selected)) {
-                if (stream == null) throw new IOException("Fichier inaccessible.");
+                if (stream == null) throw new LauncherText.Failure(LauncherText.FILE_ACCESS.text());
                 files.install(stream);
                 Log.i(TAG, "Verified IPA 1.0.1 installed");
-                finishTask("IPA vérifiée. Le jeu est prêt.");
+                finishTask(LauncherText.IMPORTED.text());
             } catch (IOException | RuntimeException error) {
-                finishTask("Import impossible. " + error.getMessage());
+                finishTask(LauncherText.IMPORT_ERROR.describe(error));
             }
         });
     }
@@ -811,14 +821,19 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             try {
                 Files.createDirectories(profile);
                 System.loadLibrary("spore");
-                String result = active == touches && target.isValid()
-                        ? run(files.game.toString(), profile.toString(), target,hz,wide,language)
-                        : "Surface indisponible.";
+                if (active != touches || !target.isValid()) {
+                    finishTask(LauncherText.SURFACE.text());
+                    return;
+                }
+                String result = run(files.game.toString(), profile.toString(), target,hz,wide,language);
                 Log.i(TAG, "Native result " + result);
-                finishTask(result == null ? "Partie terminée." : result);
+                if (result == null) finishTask(LauncherText.END.text());
+                else if ("Pause".equals(result)) finishTask(LauncherText.PAUSED.text());
+                else if ("RAM".equals(result)) finishTask(LauncherText.RAM.text());
+                else finishTask(LauncherText.LAUNCH_ERROR.text());
             } catch (IOException | RuntimeException | LinkageError error) {
                 Log.e(TAG, "Native launch failed", error);
-                finishTask("Échec du lancement. " + error.getMessage());
+                finishTask(LauncherText.LAUNCH_ERROR.text());
             }
         });
     }

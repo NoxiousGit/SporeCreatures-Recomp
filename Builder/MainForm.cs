@@ -28,7 +28,7 @@ namespace SporeBuilder
         private Button hd, cancel, language, apk, copyLog;
         private string currentJournal;
         private CancellationTokenSource cancellation;
-        private bool french = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+        private bool french = false;
         private string currentFr = "Prêt", currentEn = "Ready";
 
         internal MainForm()
@@ -347,8 +347,9 @@ namespace SporeBuilder
         internal async Task Smoke(string path)
         {
             destination.Clear();
-            french = true;
-            Translate();
+            if (french || apk.Text != "Build Android APK 1.0" || language.Text != "Français")
+                throw new InvalidOperationException("Builder must start in English.");
+            language.PerformClick();
             if (cancel.Visible || copyLog.Enabled || apk.Text != "Générer l’APK Android 1.0" || copyLog.Text != "Copier le journal")
                 throw new InvalidOperationException("French initial controls are incorrect.");
             if (!language.Visible || !language.Parent.ClientRectangle.Contains(language.Bounds))

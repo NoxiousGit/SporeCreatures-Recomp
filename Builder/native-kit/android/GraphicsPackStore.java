@@ -81,28 +81,28 @@ final class GraphicsPackStore {
             if (!"org.sporecreatures.recomp".equals(header.get("game"))
                     || !(current || legacy) || !"SCH2".equals(header.get("engineAbi"))
                     || !(header.get("files") instanceof List))
-                throw new IOException("Jeu ou version du pack incompatible.");
-            title = "Pack HD " + version;
+                throw new LauncherText.Failure(LauncherText.INCOMPATIBLE.text());
+            title = LauncherText.PACK.text() + " " + version;
             List<?> files = (List<?>)header.get("files");
-            if (files.size() > MAX_FILES) throw new IOException("Trop de ressources.");
+            if (files.size() > MAX_FILES) throw new LauncherText.Failure(LauncherText.COUNT.text());
             for (Object item : files) {
-                if (!(item instanceof Map)) throw new IOException("Ressource invalide.");
+                if (!(item instanceof Map)) throw new LauncherText.Failure(LauncherText.ASSET.text());
                 Map<?,?> entry = (Map<?,?>)item;
                 if (!(entry.get("size") instanceof Long) || !(entry.get("path") instanceof String)
-                        || !(entry.get("sha256") instanceof String)) throw new IOException("Déclaration incomplète.");
+                        || !(entry.get("sha256") instanceof String)) throw new LauncherText.Failure(LauncherText.ENTRY.text());
                 String name = (String)entry.get("path"), sha = (String)entry.get("sha256");
                 long length = (long)entry.get("size");
                 if (!PAYLOAD.matcher(name).matches() || !SHA.matcher(sha).matches()
                         || length <= 0 || length > MAX_ENTRY || length > MAX_ARCHIVE-size
                         || members.put(name, new Member(length,sha)) != null)
-                    throw new IOException("Ressource invalide ou dupliquée.");
+                    throw new LauncherText.Failure(LauncherText.DUPLICATE.text());
                 size += length;
             }
-            if (!members.containsKey("index.bin")) throw new IOException("Table des textures manquante.");
+            if (!members.containsKey("index.bin")) throw new LauncherText.Failure(LauncherText.NO_INDEX.text());
             if ("SporeCreatures-HD-Standard".equals(header.get("name"))) {
                 Member recipes = members.get("settings.bin");
                 if (members.size() != 2 || recipes == null || !recipes.sha.equals(members.get("index.bin").sha))
-                    throw new IOException("Ce format historique ne peut contenir que des recettes.");
+                    throw new LauncherText.Failure(LauncherText.LEGACY.text());
             }
         }
     }
@@ -118,7 +118,7 @@ final class GraphicsPackStore {
     private static void checkDirectory(File archive, int maxEntries) throws IOException {
         try (RandomAccessFile input = new RandomAccessFile(archive, "r")) {
             long length = input.length();
-            if (length < 22 || length > MAX_ARCHIVE) throw new IOException("Taille du ZIP hors limites.");
+            if (length < 22 || length > MAX_ARCHIVE) throw new LauncherText.Failure(LauncherText.ZIP_SIZE.text());
             int endSize = (int) Math.min(length, 22 + 65535L);
             byte[] end = new byte[endSize];
             input.seek(length - endSize);
@@ -132,26 +132,26 @@ final class GraphicsPackStore {
                         || entries != u16(end, i + 8) || entries < 2 || entries > maxEntries + 1
                         || centralSize < 46L * entries || centralSize > (1 << 20)
                         || centralStart + centralSize != length - endSize + i)
-                    throw new IOException("Répertoire ZIP incompatible.");
+                    throw new LauncherText.Failure(LauncherText.DIRECTORY_FORMAT.text());
                 input.seek(centralStart);
                 byte[] central = new byte[(int) centralSize];
                 input.readFully(central);
                 int offset = 0;
                 for (int entry = 0; entry < entries; ++entry) {
                     if (offset > central.length - 46 || u32(central, offset) != 0x02014b50L)
-                        throw new IOException("Répertoire ZIP invalide.");
+                        throw new LauncherText.Failure(LauncherText.DIRECTORY.text());
                     int mode = u16(central, offset + 40) & 0170000;
                     if ((central[offset + 5] & 255) == 3 && mode != 0 && mode != 0100000)
-                        throw new IOException("Lien ou fichier spécial interdit dans le ZIP.");
+                        throw new LauncherText.Failure(LauncherText.SPECIAL.text());
                     if ((u16(central, offset + 8) & 1) != 0 || u16(central, offset + 34) != 0)
-                        throw new IOException("Archive chiffrée ou fractionnée.");
+                        throw new LauncherText.Failure(LauncherText.ENCRYPTED.text());
                     offset += 46 + u16(central, offset + 28) + u16(central, offset + 30)
                             + u16(central, offset + 32);
                 }
-                if (offset != central.length) throw new IOException("Répertoire ZIP incomplet.");
+                if (offset != central.length) throw new LauncherText.Failure(LauncherText.SHORT_DIRECTORY.text());
                 return;
             }
-            throw new IOException("ZIP incomplet ou invalide.");
+            throw new LauncherText.Failure(LauncherText.INVALID_ZIP.text());
         }
     }
 
@@ -169,13 +169,13 @@ final class GraphicsPackStore {
         while (entries.hasMoreElements()) {
             ZipEntry zipEntry = entries.nextElement();
             String name = zipEntry.getName();
-            if (!seen.add(name) || zipEntry.isDirectory()) throw new IOException("Entrée ZIP en double ou invalide.");
+            if (!seen.add(name) || zipEntry.isDirectory()) throw new LauncherText.Failure(LauncherText.ZIP_ENTRY.text());
             if (name.equals(MANIFEST)) continue;
             Member declaration = manifest.members.get(name);
             if (declaration == null || zipEntry.getSize() != declaration.size)
-                throw new IOException("Le contenu du ZIP diffère du manifeste.");
+                throw new LauncherText.Failure(LauncherText.MISMATCH.text());
         }
-        if (seen.size() != manifest.members.size() + 1) throw new IOException("Ressource déclarée manquante.");
+        if (seen.size() != manifest.members.size() + 1) throw new LauncherText.Failure(LauncherText.MISSING.text());
     }
 
     private static void transfer(InputStream input, java.io.OutputStream output, long expectedSize,
@@ -191,7 +191,7 @@ final class GraphicsPackStore {
         CRC32 crc = new CRC32();
         long remaining = expectedSize;
         for (int n; (n = input.read(buffer)) != -1; ) {
-            if (n > remaining) throw new IOException("Une ressource dépasse la taille déclarée.");
+            if (n > remaining) throw new LauncherText.Failure(LauncherText.OVERSIZE.text());
             remaining -= n;
             if (expectedCrc >= 0) crc.update(buffer, 0, n);
             if (digest != null) digest.update(buffer, 0, n);
@@ -199,7 +199,7 @@ final class GraphicsPackStore {
         }
         if (remaining != 0 || (expectedCrc >= 0 && crc.getValue() != expectedCrc)
                 || (digest != null && !expectedSha.equals(hex(digest.digest()))))
-            throw new IOException("Taille ou empreinte du pack incorrecte.");
+            throw new LauncherText.Failure(LauncherText.DIGEST.text());
     }
 
     private static String hex(byte[] bytes) {
@@ -255,18 +255,18 @@ final class GraphicsPackStore {
     private static void require(Map<String,Member> members, String path, long length) throws IOException {
         Member expected = members.remove(path);
         if (expected == null || expected.size != length)
-            throw new IOException("Texture absente ou taille incorrecte.");
+            throw new LauncherText.Failure(LauncherText.TEXTURE.text());
     }
 
     private static void validate(Path dir, Manifest manifest) throws IOException {
         Map<String,Member> remaining = new LinkedHashMap<>(manifest.members);
         long length = remaining.remove("index.bin").size;
         if (length < 32 || length > 8 + MAX_FILES*24 || length % 24 != 8)
-            throw new IOException("Longueur de la table incorrecte.");
+            throw new LauncherText.Failure(LauncherText.INDEX_LENGTH.text());
         ByteBuffer table = ByteBuffer.wrap(Files.readAllBytes(dir.resolve("index.bin"))).order(ByteOrder.LITTLE_ENDIAN);
         int count = (int)((length-8)/24);
         if (table.getInt() != 0x32484353 || table.getInt() != count)
-            throw new IOException("Table incompatible.");
+            throw new LauncherText.Failure(LauncherText.INDEX.text());
         long previous = 0;
         for (int i=0; i<count; ++i) {
             long key = table.getLong();
@@ -275,7 +275,7 @@ final class GraphicsPackStore {
                     || w < 1 || h < 1 || w > 1024 || h > 1024
                     || (scale != 2 && scale != 4) || flags < 1 || flags > 4
                     || (flags == 4 && (w != 64 || h != 64)))
-                throw new IOException("Sélecteur de texture incompatible.");
+                throw new LauncherText.Failure(LauncherText.SELECTOR.text());
             previous = key;
             String name = String.format(Locale.ROOT,"%016x",key);
             if ((flags & 1) != 0) require(remaining,name+".rgba",w*h*scale*scale*4L);
@@ -284,12 +284,12 @@ final class GraphicsPackStore {
         remaining.remove("settings.bin");
         for (String name : remaining.keySet()) {
             if (!name.endsWith(".png") || remaining.get(name).size > (16L << 20))
-                throw new IOException("Ressource hors table.");
+                throw new LauncherText.Failure(LauncherText.OUTSIDE.text());
             try (DataInputStream input = new DataInputStream(Files.newInputStream(dir.resolve(name)))) {
                 if (input.readLong() != 0x89504e470d0a1a0aL || input.readInt() != 13 || input.readInt() != 0x49484452)
-                    throw new IOException("Format du logo incompatible.");
+                    throw new LauncherText.Failure(LauncherText.LOGO.text());
                 int w = input.readInt(), h = input.readInt();
-                if (w < 1 || h < 1 || w > 2048 || h > 2048) throw new IOException("Dimensions du logo invalides.");
+                if (w < 1 || h < 1 || w > 2048 || h > 2048) throw new LauncherText.Failure(LauncherText.DIMENSIONS.text());
             }
         }
     }
@@ -297,9 +297,9 @@ final class GraphicsPackStore {
     private Path current() throws IOException {
         Path pointer = Files.exists(enabled) ? enabled : disabled;
         if (Files.notExists(pointer)) return null;
-        if (Files.size(pointer) != 32) throw new IOException("Référence HD endommagée.");
+        if (Files.size(pointer) != 32) throw new LauncherText.Failure(LauncherText.BROKEN_REF.text());
         String id = new String(Files.readAllBytes(pointer),StandardCharsets.US_ASCII);
-        if (!GENERATION.matcher(id).matches()) throw new IOException("Référence HD invalide.");
+        if (!GENERATION.matcher(id).matches()) throw new LauncherText.Failure(LauncherText.INVALID_REF.text());
         return root.resolve(id);
     }
 
@@ -319,7 +319,7 @@ final class GraphicsPackStore {
         Path dir = current();
         if (dir == null) return null;
         Path file = dir.resolve(MANIFEST);
-        if (Files.size(file) > MAX_MANIFEST) throw new IOException("Manifeste HD trop volumineux.");
+        if (Files.size(file) > MAX_MANIFEST) throw new LauncherText.Failure(LauncherText.MANIFEST_SIZE.text());
         Manifest manifest = new Manifest(Files.readAllBytes(file));
         if (verify) {
             byte[] buffer = new byte[65536];
@@ -335,7 +335,7 @@ final class GraphicsPackStore {
     }
 
     void toggle(boolean on) throws IOException {
-        if (on && inspect(true) == null) throw new IOException("Pack absent.");
+        if (on && inspect(true) == null) throw new LauncherText.Failure(LauncherText.ABSENT.text());
         Path from = on ? disabled : enabled;
         if (Files.exists(from)) Files.move(from,on ? enabled : disabled,
                 StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
@@ -364,7 +364,7 @@ final class GraphicsPackStore {
             long remaining = Math.min(MAX_ARCHIVE,root.toFile().getUsableSpace()-RESERVE);
             try (FileOutputStream to = new FileOutputStream(archive.toFile())) {
                 for (int n; (n=input.read(buffer)) != -1;) {
-                    if (n > remaining) throw new IOException("ZIP trop grand ou espace insuffisant.");
+                    if (n > remaining) throw new LauncherText.Failure(LauncherText.SPACE.text());
                     remaining -= n;
                     to.write(buffer,0,n);
                 }
@@ -373,7 +373,7 @@ final class GraphicsPackStore {
             try (ZipFile zip = new ZipFile(archive.toFile())) {
                 ZipEntry header = zip.getEntry(MANIFEST);
                 if (header == null || header.getSize() <= 0 || header.getSize() > MAX_MANIFEST)
-                    throw new IOException("Manifeste manquant ou invalide.");
+                    throw new LauncherText.Failure(LauncherText.MANIFEST.text());
                 ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                 try (InputStream in = zip.getInputStream(header)) {
                     transfer(in,bytes,header.getSize(),header.getCrc(),null,buffer);
@@ -382,7 +382,7 @@ final class GraphicsPackStore {
                 Manifest manifest = new Manifest(json);
                 checkMembers(zip,manifest);
                 if (root.toFile().getUsableSpace() < manifest.size+RESERVE)
-                    throw new IOException("Espace libre insuffisant pour conserver le pack précédent.");
+                    throw new LauncherText.Failure(LauncherText.KEEP_SPACE.text());
                 Files.createDirectory(dir);
                 write(dir.resolve(MANIFEST),json);
                 for (Map.Entry<String,Member> entry : manifest.members.entrySet()) {

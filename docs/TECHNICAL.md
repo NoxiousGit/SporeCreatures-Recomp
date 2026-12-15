@@ -13,7 +13,7 @@ All exports, intermediate IR, metadata, binaries, imports and local build logs a
 
 ## Runtime and storage
 
-The stable application ID is org.sporecreatures.recomp. Public version 1.0 uses Android versionCode 24 to retain monotonic ordering across internal builds. Updating in place also requires the same signing certificate. Game files, saves, display preferences and immutable SCH2 generations have separate lifetimes. Legacy manifests remain readable. The pack reader checks paths, sizes, duplicate entries, table structure and digests before switching generations.
+The stable application ID is org.sporecreatures.recomp. The initial 1.0 APK used Android versionCode 24. Revision 1 raises it to 25 and keeps versionName 1.0. The launcher reads the Android locale independently of the saved game language. Updating in place also requires the same signing certificate. Game files, saves, display preferences and immutable SCH2 generations have separate lifetimes. Legacy manifests remain readable. The pack reader checks paths, sizes, duplicate entries, table structure and digests before switching generations.
 
 Simulation advances at 36 Hz. Presentation timing is independent. Raw tilt values can refresh each tick while the guest filter keeps its original update interval. Drag operations retain their starting reference frame until classification, then map preview and hit testing to the body. The official localization banks stay in the user input. Only the project action has a separate six-language caption.
 

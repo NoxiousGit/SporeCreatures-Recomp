@@ -86,7 +86,7 @@ public final class VerifyPacks {
         check(!store.present() && store.inspect(true)==null);
         store.install(new ByteArrayInputStream(zip("standard")));
         GraphicsPackStore.Installed old = store.inspect(true);
-        check(old.enabled && old.title.equals("Pack HD 2.0"));
+        check(old.enabled && old.title.equals(LauncherText.PACK.text()+" 2.0"));
         store.toggle(false);
         check(!store.inspect(false).enabled && !Files.exists(base.resolve("hd/enabled")));
         for (String fault : new String[]{"size","scale","traversal","orphan","missing","abi","game","scope","duplicate",
@@ -102,7 +102,7 @@ public final class VerifyPacks {
         store.toggle(true);
         check(store.inspect(true).enabled);
         store.install(new ByteArrayInputStream(zip("complete")));
-        check(!Files.exists(old.directory) && store.inspect(true).title.equals("Pack HD 2.0"));
+        check(!Files.exists(old.directory) && store.inspect(true).title.equals(LauncherText.PACK.text()+" 2.0"));
         Path lost = Files.createDirectory(base.resolve("hd/c0000000000000000000000000000000"));
         Files.createFile(base.resolve("hd/incoming.tmp"));
         store = new GraphicsPackStore(base);
@@ -124,7 +124,7 @@ public final class VerifyPacks {
             long end = System.nanoTime();
             var pack = store.inspect(true);
             check(pack.enabled);
-            if (args[i].endsWith("HD-1.0.zip")) check(pack.title.equals("Pack HD 1.0"));
+            if (args[i].endsWith("HD-1.0.zip")) check(pack.title.equals(LauncherText.PACK.text()+" 1.0"));
             System.out.printf("%s · host Java install %.0f ms · readback %.0f ms%n",pack.title,
                     (end-t)/1e6,(System.nanoTime()-end)/1e6);
         }

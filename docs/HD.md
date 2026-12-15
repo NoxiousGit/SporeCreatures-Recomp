@@ -6,7 +6,7 @@ Use an authorized copy of the supported IPA and only process material you have t
 
 Select the IPA and destination, then choose **Build HD pack 1.0**. Leave both checkboxes clear for the reference settings. The first HD run downloads about 131 MB, or about 113 MB if Python and Pillow are already cached. Keep several GB of free scratch space on a local SSD. The Builder checks the pinned package sizes and SHA-256 digests before use. The APK build is a separate action.
 
-Copy only `SporeCreatures-HD-1.0.zip` from the new output folder to Android for the HD step. Keep the ZIP intact. Use **Importer le ZIP** or **Remplacer**, wait for **Pack HD 1.0**, then enable **HD**. Clearing HD restores the historical renderer. Replacing a pack preserves save data.
+Copy only `SporeCreatures-HD-1.0.zip` from the new output folder to Android for the HD step. Keep the ZIP intact. Use **Import ZIP** or **Replace**, wait for **HD Pack 1.0**, then enable **HD**. Clearing HD restores the historical renderer. Replacing a pack preserves save data.
 
 ## Command line
 
