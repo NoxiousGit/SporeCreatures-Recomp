@@ -12,6 +12,8 @@ for name in tracked:
     text=p.read_text('utf-8-sig')
     assert '\0' not in text and ('-----BEGIN '+'PRIVATE KEY') not in text,name
     if p.suffix=='.py': ast.parse(text)
+inference_tree=ast.parse(Path("Builder/hd/inference.py").read_text(encoding="utf8"))
+assert not any(isinstance(n,ast.Constant) and n.value=="-g" for n in ast.walk(inference_tree)), "Allow the upstream default GPU selection"
 modules={'archive','cells','inference','pack','seams','terrain','textures'}
 assert {n for n in tracked if n.startswith('Builder/hd/')}=={'Builder/hd/'+n+'.py' for n in modules}
 assert 'Copyright (c) 2026 NoxiousGit' in Path('LICENSE').read_text(encoding='utf8')

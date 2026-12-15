@@ -26,7 +26,7 @@ Append `--cpu` to the HD command to force CPU inference. Append `--atc` to eithe
 3. Reconstruct 37 opaque surfaces. Process 166 isolated cells and 21 masks across 120 textures. Refine transitions and connected scenery with 126 rotated inputs. These passes overlap.
 4. Package 394 RGBA images, two PNGs and two tables with a private SCH2 manifest. Verify every member before copying to a new output folder.
 
-Auto mode uses Vulkan device 0 in batches of at most 96. If the loader or inference fails, pending work switches to CPU with the same model. CPU inference is much slower and can give different pixels. A resumed auto build can mix results from both paths. Different GPU drivers and floating point implementations can change hashes. For a clean comparison use a fresh writable `SPORE_BUILDER_CACHE_ROOT`.
+Auto mode lets Real-ESRGAN select its default Vulkan GPU for batches of at most 96 inputs. Compatible AMD, Intel and NVIDIA drivers are required for GPU use on their respective devices. The Builder does not benchmark or retry every adapter. If the loader or inference fails, pending work switches to CPU with the same model. CPU inference is much slower and can give different pixels. A resumed auto build can mix results from both paths. Different GPU drivers and floating point implementations can change hashes. For a clean comparison use a fresh writable `SPORE_BUILDER_CACHE_ROOT`.
 
 The reference retains RGBA for visual fidelity. **Include ATC** adds 37 lossy GPU texture streams with RGBA fallback and requires an extra 66 MB download. Compression runs through Compressonator CLI. Use this only to test ATC-capable devices. It changes the archive and can affect edge matching.
 
@@ -34,6 +34,6 @@ Reopen the same kit after interruption. Verified stages, inference results and f
 
 ## Utilisation en français
 
-Sélectionner la même IPA et cliquer sur **Générer le pack HD 1.0**. Laisser les deux cases décochées pour la référence. **Forcer le CPU (lent)** utilise les mêmes poids avec une précision différente. **Ajouter ATC (facultatif)** conserve les fichiers RGBA et ajoute des données compressées avec pertes. Le résultat peut donc différer visuellement.
+Sélectionner la même IPA et cliquer sur **Générer le pack HD 1.0**. Laisser les deux cases décochées pour la référence. Real-ESRGAN choisit automatiquement son GPU Vulkan par défaut. En cas d’échec, le calcul continue sur le CPU. **Forcer le CPU (lent)** utilise les mêmes poids avec une précision différente. **Ajouter ATC (facultatif)** conserve les fichiers RGBA et ajoute des données compressées avec pertes. Le résultat peut donc différer visuellement.
 
 Relancer avec le même cache après interruption. Le fichier `hd-receipt.json` indique l’empreinte du ZIP et sa correspondance exacte avec la référence dans `reference_zip`. Copier le ZIP privé sans le décompresser sur Android, puis choisir **Importer le ZIP** ou **Remplacer**. Vérifier le libellé **Pack HD 1.0** et activer **HD**. Ne diffuser ni le résultat ni le cache.

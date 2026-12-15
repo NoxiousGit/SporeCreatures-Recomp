@@ -82,7 +82,7 @@ def run(src,dest,tile=384):
                 i.mkdir();o.mkdir()
                 for p in batch:shutil.copyfile(p,i/p.name)
                 cmd=[V/'realesrgan-ncnn-vulkan.exe','-i',i,'-o',o,'-m',V/'models','-n','realesrgan-x4plus',
-                     '-s','4','-g','0','-j','1:1:1','-f','png']
+                     '-s','4','-j','1:1:1','-f','png']
                 if tile:cmd.extend(['-t',str(tile)])
                 try:
                     proc=subprocess.run(cmd,cwd=folder,capture_output=True,timeout=1800)
