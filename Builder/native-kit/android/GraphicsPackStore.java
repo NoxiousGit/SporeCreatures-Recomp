@@ -22,7 +22,6 @@ import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -85,6 +84,7 @@ final class GraphicsPackStore {
             title = LauncherText.PACK.text() + " " + version;
             List<?> files = (List<?>)header.get("files");
             if (files.size() > MAX_FILES) throw new LauncherText.Failure(LauncherText.COUNT.text());
+            java.util.regex.Matcher pathCheck = PAYLOAD.matcher(""), shaCheck = SHA.matcher("");
             for (Object item : files) {
                 if (!(item instanceof Map)) throw new LauncherText.Failure(LauncherText.ASSET.text());
                 Map<?,?> entry = (Map<?,?>)item;
@@ -92,7 +92,7 @@ final class GraphicsPackStore {
                         || !(entry.get("sha256") instanceof String)) throw new LauncherText.Failure(LauncherText.ENTRY.text());
                 String name = (String)entry.get("path"), sha = (String)entry.get("sha256");
                 long length = (long)entry.get("size");
-                if (!PAYLOAD.matcher(name).matches() || !SHA.matcher(sha).matches()
+                if (!pathCheck.reset(name).matches() || !shaCheck.reset(sha).matches()
                         || length <= 0 || length > MAX_ENTRY || length > MAX_ARCHIVE-size
                         || members.put(name, new Member(length,sha)) != null)
                     throw new LauncherText.Failure(LauncherText.DUPLICATE.text());
@@ -277,7 +277,8 @@ final class GraphicsPackStore {
                     || (flags == 4 && (w != 64 || h != 64)))
                 throw new LauncherText.Failure(LauncherText.SELECTOR.text());
             previous = key;
-            String name = String.format(Locale.ROOT,"%016x",key);
+            String name = Long.toHexString(key);
+            if (name.length() < 16) name = "0000000000000000".substring(name.length()) + name;
             if ((flags & 1) != 0) require(remaining,name+".rgba",w*h*scale*scale*4L);
             if ((flags & 2) != 0) require(remaining,name+".atc",((w*scale+3)/4)*((h*scale+3)/4)*16L);
         }
@@ -316,13 +317,26 @@ final class GraphicsPackStore {
     boolean present() { return Files.exists(enabled) || Files.exists(disabled); }
 
     Installed inspect(boolean verify) throws IOException {
+        return inspect(verify, null);
+    }
+
+    // A preview uses the very same manifest as full verification. It cannot authorize play.
+    Installed inspect(boolean verify, java.util.function.Consumer<Installed> preview) throws IOException {
         Path dir = current();
         if (dir == null) return null;
         Path file = dir.resolve(MANIFEST);
         if (Files.size(file) > MAX_MANIFEST) throw new LauncherText.Failure(LauncherText.MANIFEST_SIZE.text());
         Manifest manifest = new Manifest(Files.readAllBytes(file));
+        Installed result = new Installed(dir,manifest.title,Files.exists(enabled));
         if (verify) {
             byte[] buffer = new byte[65536];
+            Member logo = manifest.members.get("logo.png");
+            if (preview != null && logo != null && logo.size <= (4L<<20)) {
+                try (InputStream in = Files.newInputStream(dir.resolve("logo.png"))) {
+                    transfer(in,null,logo.size,-1,logo.sha,buffer);
+                }
+                preview.accept(result);
+            }
             for (Map.Entry<String,Member> entry : manifest.members.entrySet()) {
                 Member item = entry.getValue();
                 try (InputStream in = Files.newInputStream(dir.resolve(entry.getKey()))) {
@@ -331,7 +345,7 @@ final class GraphicsPackStore {
             }
             validate(dir,manifest);
         }
-        return new Installed(dir,manifest.title,Files.exists(enabled));
+        return result;
     }
 
     void toggle(boolean on) throws IOException {

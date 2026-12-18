@@ -1,0 +1,8 @@
+# Credits and licensing
+
+- Project identity and local integration — [NoxiousGit](https://github.com/NoxiousGit). The [MIT license](LICENSE) applies only to original contributions for which NoxiousGit controls the rights. Existing notices and third-party rights remain in force.
+- The WinForms shell, tool cache and packaging approach adapt the Nitro Kart 2 and Nitro Kart 3D Builders. The launcher reuses their import, display and transactional pack patterns. See the [Builder notice](licenses/Builder-MIT.txt) and [project notice](licenses/NK3D-MIT.txt).
+- Static ARMv6 Recompiler components include the [Ghidra exporter notice](licenses/exporter-MIT.txt) and [LLVM lowerer notice](licenses/lower-MIT.txt). Their original notices accompany the kits.
+- The Windows build downloads [Temurin](https://adoptium.net/), [Ghidra](https://github.com/NationalSecurityAgency/ghidra), [Python](https://www.python.org/), [Pillow](https://python-pillow.org/) and [Android SDK and NDK tools](https://developer.android.com/studio/terms) from their publishers. Their terms apply separately. See [dependency pins](docs/DEPENDENCIES.md).
+- Optional HD processing downloads [NumPy](https://numpy.org/), [OpenCV](https://opencv.org/), [ncnn](https://github.com/Tencent/ncnn/blob/master/LICENSE.txt), [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE) and its [Vulkan implementation](https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan/blob/master/LICENSE). Optional ATC conversion uses [Compressonator](https://github.com/GPUOpen-Tools/compressonator/blob/master/license/license.txt). See [scope and limits](docs/LEGAL.md).
+- Electronic Arts and its licensors retain their rights in the original game and artwork. See [distribution review](docs/LEGAL.md).

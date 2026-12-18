@@ -7,7 +7,7 @@ tracked=subprocess.check_output(['git','ls-files','-z']).decode().split('\0')[:-
 assert 'Builder/native-kit/recipe.json' in tracked
 for name in tracked:
     p=Path(name)
-    assert p.suffix in {'.cs','.py','.java','.c','.inc','.map','.properties','.xml','.manifest','.json','.md','.txt','.ps1','.yml'} or name in ('.gitignore','.gitattributes','LICENSE'), name
+    assert p.suffix in {'.cs','.py','.java','.c','.inc','.map','.properties','.xml','.manifest','.json','.md','.txt','.ps1','.yml'} or name in ('.gitignore','.gitattributes','LICENSE') or p.name == 'LICENSE', name
     assert not {'.private','build','out','portable-cache'}.intersection(p.parts)
     text=p.read_text('utf-8-sig')
     assert '\0' not in text and ('-----BEGIN '+'PRIVATE KEY') not in text,name

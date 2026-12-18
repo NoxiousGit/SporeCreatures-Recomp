@@ -12,6 +12,9 @@ import java.util.Map;
  * Reject duplicate names and non-JSON input rather than relying on JSONObject's
  * lenient coercions. Numbers other than integers are only used by metadata. */
 final class PackJson {
+    // A manifest can contain thousands of numbers. Keep the matcher local to this reader.
+    private static final java.util.regex.Pattern NUMBER = java.util.regex.Pattern.compile("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([Ee][+-]?[0-9]+)?");
+    private final java.util.regex.Matcher number = NUMBER.matcher("");
     private final String text;
     private int pos, nodes;
 
@@ -103,7 +106,7 @@ final class PackJson {
         if (token.equals("null")) return null;
         if (token.equals("true")) return true;
         if (token.equals("false")) return false;
-        if (!token.matches("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([Ee][+-]?[0-9]+)?")) throw invalid();
+        if (!number.reset(token).matches()) throw invalid();
         try { return Long.valueOf(token); }
         catch (NumberFormatException fractionalOrLarge) { return Double.valueOf(token); }
     }

@@ -33,7 +33,7 @@ namespace SporeBuilder
 
         internal MainForm()
         {
-            Text = "Spore Creatures Recomp Builder 1.0";
+            Text = "Spore Creatures Recomp Builder 1.0-r4";
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(900, 700);
@@ -84,7 +84,7 @@ namespace SporeBuilder
             var header = new Panel { Dock = DockStyle.Top, Height = 126, BackColor = FieldColor };
             var title = new Label { AutoSize = true, Text = "SPORE CREATURES   /   RECOMP BUILDER",
                 Font = new Font("Segoe UI Semibold", 22), ForeColor = Light };
-            var subtitle = LabelOf("Générateur Windows 1.0", "Windows Builder 1.0", Gold);
+            var subtitle = LabelOf("Générateur Windows 1.0-r4", "Windows Builder 1.0-r4", Gold);
             language = ButtonOf("English", "Français", (s, e) => { french = !french; Translate(); });
             language.AutoSize = true;
             language.MinimumSize = new Size(98, 36);

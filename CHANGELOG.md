@@ -1,15 +1,11 @@
-# Changelog
+# Builder 1.0-r4 · game 1.0
 
-## 1.0 · revision 2
+Android Back returns to LL06 after the native renderer/audio suspend. Play resumes the same session; internal game controls and saved progress remain owned by the original program.
 
-The [HD row alignment update](RELEASE-1.0-r2.md) keeps the pack name and version together and places the thumbnail at the right. Android versionCode is 26. The public version and original Git tag remain unchanged.
+# SporeCreatures Recomp · Builder 1.0-r4
 
-## 1.0 · revision 1
+Builder 1.0-r4 adds Living Launcher LL06 and centers Play among the settings where space allows. Game 1.0 retains its native engine and game logic.
 
-The v1.0 downloads were updated on 16 December 2026 from [`0c8ada04a2a9a8e629040ad15063d9552c9d260a`](https://github.com/NoxiousGit/SporeCreatures-Recomp/commit/0c8ada04a2a9a8e629040ad15063d9552c9d260a). The original tag is unchanged. The Android launcher now follows the system language, with six translations and English fallback. The game keeps its independent language setting. The Windows x64 Builder starts in English. The [revised filenames and update instructions](RELEASE-1.0-r1.md) distinguish these packages from the [original downloads](docs/RELEASE-1.0.md#original-publication).
+Drag one of the five creatures across the water and let go. A compatible local save can supply one swimmer. The launcher only reads it and uses a fallback if needed.
 
-## 1.0 · v1.0
-
-First public version number for the ARM64 port, portable Windows Builder and optional HD pack. Internal development numbers remain private. The launcher accepts earlier installed generations, preserves preference keys and game storage, and displays a single pack label for new imports.
-
-The optional HD command now generates the single private SCH2 pack from the same authorized input. It supports Vulkan, CPU fallback, resumable processing and opt-in ATC. MIT terms apply to eligible original contributions only.
+The simulation retains its original 36 Hz rate. Android Back returns to LL06 through the native suspension path; Play resumes the retained session. Import and display settings remain locked while that session is held.

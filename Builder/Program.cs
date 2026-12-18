@@ -4,10 +4,10 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyTitle("Spore Creatures Recomp Builder 1.0")]
-[assembly: System.Reflection.AssemblyProduct("Spore Creatures Recomp Builder 1.0")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyTitle("Spore Creatures Recomp Builder 1.0-r4")]
+[assembly: System.Reflection.AssemblyProduct("Spore Creatures Recomp Builder 1.0-r4")]
+[assembly: System.Reflection.AssemblyVersion("1.0.4.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.4.0")]
 
 namespace SporeBuilder
 {

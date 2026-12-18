@@ -34,6 +34,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity implements SurfaceHolder.Callback {
+    private Living living;
+
     private static final String TAG = "SporeRecomp";
     private static final int PICK_IPA = 1;
     private static final int PICK_PACK = 2;
@@ -88,7 +90,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             while(running!=null){
                 MainActivity owner=running;
                 Surface s=owner.surface;
-                if(owner.resumed && s!=null && s.isValid()){
+                if(owner.launcherRequested)owner.runOnUiThread(owner::showHeldLauncher);
+                if(owner.resumed && !owner.launcherRequested && s!=null && s.isValid()){
                     owner.touches.reset();
                     active=owner.touches;
                     return s;
@@ -104,6 +107,25 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         synchronized(LIFECYCLE) {LIFECYCLE.notifyAll();}
     }
     private boolean busy;
+    private volatile boolean launcherRequested;
+    private boolean heldSession;
+    private void showHeldLauncher() {
+        if(!launcherRequested||running!=this||isDestroyed())return;
+        heldSession=true;
+        stopSensors();preferRate(0);side.release();side.setVisibility(View.GONE);
+        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        panel.setVisibility(View.VISIBLE);
+        refresh();
+    }
+    @Override @SuppressWarnings("deprecation") public void onBackPressed() {
+        if(busy && running==this && !heldSession){
+            // Ask the existing native lifecycle to detach and suspend. Keep its
+            // state alive; neither reload a profile nor synthesize a game input.
+            launcherRequested=true;active=null;changed();
+            return;
+        }
+        super.onBackPressed();
+    }
     private SidePad side;
     private CheckBox lateral;
     private volatile boolean useSide;
@@ -195,7 +217,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         panel = new ScrollView(this);
         panel.setFillViewport(true);
         panel.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xff092647,0xff103e59,0xff081936}));
+                new int[]{0xff0a2847,0xff0e3d56,0xff0a253f,0xff07192d}));
         panel.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 var safe = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -206,47 +228,67 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         testing = this instanceof HdTestActivity;
         LinearLayout content = new LinearLayout(this);
         var config = getResources().getConfiguration();
-        boolean columns = config.screenWidthDp >= 650 * Math.max(1f, config.fontScale);
+        boolean columns = config.screenWidthDp >= 556 * Math.max(1f, config.fontScale);
         content.setOrientation(columns ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER);
         content.setBaselineAligned(false);
-        content.setPadding(dp(12),dp(9),dp(12),dp(9));
+        content.setPadding(dp(10),dp(4),dp(10),dp(4));
         panel.addView(content);
-        LinearLayout left = card(), right = card();
-        left.setGravity(Gravity.CENTER);
-        content.addView(left,columns ? new LinearLayout.LayoutParams(0,-2,35) :
+        LinearLayout left = card(), right = card(), game = card(), hdCard = card();
+        Living.Menu stack = new Living.Menu(this);
+        left.setPadding(dp(5),dp(6),dp(5),dp(5));
+        left.setGravity(Gravity.CENTER_HORIZONTAL|Gravity.TOP);
+        content.addView(left,columns ? new LinearLayout.LayoutParams(0,-1,46) :
                 new LinearLayout.LayoutParams(-1,-2));
-        var second = columns ? new LinearLayout.LayoutParams(0,-2,65) : new LinearLayout.LayoutParams(-1,-2);
+        var second = columns ? new LinearLayout.LayoutParams(0,-1,54) : new LinearLayout.LayoutParams(-1,-2);
         if (columns) second.setMarginStart(dp(12)); else second.topMargin = dp(10);
-        content.addView(right,second);
+        content.addView(stack,second);
+        stack.above.addView(game);
+        stack.above.addView(right);
+        stack.below.addView(hdCard);
         logo = new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setContentDescription("Spore Creatures");
-        logo.setVisibility(View.GONE);
+        logo.setVisibility(View.INVISIBLE);
         left.addView(logo,new LinearLayout.LayoutParams(-1,dp(74)));
         title = label("Spore Creatures",23,0xffffffff);
-        left.addView(title);
+        title.setGravity(Gravity.CENTER);title.setVisibility(View.GONE);left.addView(title,new LinearLayout.LayoutParams(-1,dp(74)));
         TextView version = label(testing ? LauncherText.TEST_PROFILE.text() : "RECOMP   ·   1.0",13,0xffa5ed6d);
         version.setLetterSpacing(.12f);
         version.setGravity(Gravity.CENTER);
-        left.addView(version);
+        version.setGravity(Gravity.START);version.setPadding(dp(8),0,0,dp(2));left.addView(version,0,new LinearLayout.LayoutParams(-1,-2));
+        living=new Living(this);living.setVisibility(View.GONE);
+        living.setMinimumHeight(dp(148));
+        left.addView(living,columns ? new LinearLayout.LayoutParams(-1,dp(150),1) :
+                new LinearLayout.LayoutParams(-1,dp(185)));
         status = label("",14,0xffcce5f5);
-        status.setGravity(Gravity.CENTER);
-        status.setPadding(0,dp(6),0,dp(6));
+        status.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+        status.setPadding(dp(3),0,dp(3),dp(4));
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        left.addView(status,new LinearLayout.LayoutParams(-1,-2));
+
+        LinearLayout primary = new LinearLayout(this);
+        primary.setBaselineAligned(false);
+
         start = action(LauncherText.PLAY.text(),v -> launch());
-        start.setBackgroundColor(0xffa5ed6d);
+        styleButton(start,true);
         start.setTextColor(0xff092647);
         start.setTextSize(18);
-        left.addView(start,new LinearLayout.LayoutParams(-1,-2));
+        stack.action(start,dp(9));
+        LinearLayout.LayoutParams importLine=new LinearLayout.LayoutParams(-1,-2);
+        importLine.bottomMargin=dp(4);
+        primary.setGravity(Gravity.CENTER_VERTICAL);
+        game.addView(primary,importLine);
         select = action(LauncherText.IPA.text(),v -> pick(PICK_IPA));
-        left.addView(select,new LinearLayout.LayoutParams(-1,-2));
+        var pickLayout = new LinearLayout.LayoutParams(0,-2,1);
+
+        primary.addView(select,pickLayout);
+        status.setGravity(Gravity.CENTER);status.setPadding(dp(6),0,0,0);
+        primary.addView(status,new LinearLayout.LayoutParams(0,-2,1));
         TextView legal = label(LauncherText.NOTICE.text(),12,0xffcce5f5);
         legal.setGravity(Gravity.CENTER);
         legal.setPadding(0,dp(5),0,0);
         left.addView(legal,new LinearLayout.LayoutParams(-1,-2));
-        right.addView(label(LauncherText.CONTROLS.text(),16,0xff8deaff));
+
         RadioGroup rates = new RadioGroup(this);
         rates.setOrientation(LinearLayout.HORIZONTAL);
         original=rate(rates,"36 FPS");
@@ -260,7 +302,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         expanded = option(LauncherText.WIDE.text());
         controls.addView(lateral,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,1));
         controls.addView(expanded,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,1));
-        right.addView(controls);
+        hdCard.addView(controls);
         languageButton = action("",v -> new android.app.AlertDialog.Builder(this)
                 .setTitle(LauncherText.LANGUAGE.text())
                 .setSingleChoiceItems(LauncherText.languageNames(),languageIndex,(dialog,choice) -> {
@@ -269,10 +311,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                     if (!testing) getSharedPreferences("display",MODE_PRIVATE).edit()
                             .putString("language",GameLanguage.CODES[choice]).apply();
                 }).setNegativeButton(LauncherText.CANCEL.text(),null).show());
-        right.addView(languageButton,new LinearLayout.LayoutParams(-1,-2));
-        View rule = new View(this);
-        rule.setBackgroundColor(0xff2e5973);
-        right.addView(rule,new LinearLayout.LayoutParams(-1,dp(1)));
+        right.addView(languageButton,0,new LinearLayout.LayoutParams(-1,-2));
+
         LinearLayout pack = new LinearLayout(this);
         pack.setGravity(Gravity.CENTER_VERTICAL);
         hd = option("HD");
@@ -299,7 +339,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         thumbnail.setMarginStart(dp(12));
         thumbnail.setMarginEnd(dp(8));
         pack.addView(icon,thumbnail);
-        right.addView(pack);
+        hdCard.addView(pack);
         LinearLayout actions = new LinearLayout(this);
         if (stacked) actions.setOrientation(LinearLayout.VERTICAL);
         importPack = action(LauncherText.ZIP.text(), v -> pick(PICK_PACK));
@@ -318,7 +358,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         actions.addView(importPack,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,4));
         actions.addView(verifyPack,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,3));
         actions.addView(removePack,stacked ? new LinearLayout.LayoutParams(-1,-2) : new LinearLayout.LayoutParams(0,-2,3));
-        right.addView(actions);
+        if(!stacked){
+            for(int i=1;i<actions.getChildCount();i++)
+                ((LinearLayout.LayoutParams)actions.getChildAt(i).getLayoutParams()).setMarginStart(dp(6));
+        }
+        hdCard.addView(actions);
         root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->refresh());
         root.addView(panel,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
         busy = true;
@@ -360,6 +404,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             }
         } catch (IOException error) {
             files = null;
+            showLogo(null);
             status.setText(LauncherText.PROFILE.describe(error));
             refresh();
             return;
@@ -381,13 +426,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 try (InputStream input = Files.newInputStream(external.toPath().resolve("test.zip"))) {
                     packs.install(input);
                 }
-            } else if (packs.present()) packs.inspect(true);
+            }
             if (testing && args.getBooleanExtra("hdOn",false)) {
                 GraphicsPackStore.Installed current = packs.inspect(false);
                 if (current == null || !current.enabled) throw new LauncherText.Failure(LauncherText.ACTIVATE.text());
             }
             return files.ready() ? LauncherText.READY.text() : LauncherText.NEED_IPA.text();
-        });
+        }, true);
     }
 
     private int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }
@@ -406,12 +451,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private LinearLayout card() {
         LinearLayout view = new LinearLayout(this);
         view.setOrientation(LinearLayout.VERTICAL);
-        view.setPadding(dp(12),dp(10),dp(12),dp(10));
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(0xdb0b213c);
-        shape.setCornerRadius(dp(18));
-        shape.setStroke(dp(1),0xff317694);
-        view.setBackground(shape);
+        view.setPadding(dp(9),dp(2),dp(9),dp(2));
         return view;
     }
     private TextView label(String text, int size, int color) {
@@ -421,19 +461,34 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         view.setTextColor(color);
         return view;
     }
+    private void styleButton(Button button, boolean primary) {
+        GradientDrawable face = new GradientDrawable();
+        face.setColor(primary ? 0xffa5ed6d : 0xff123752);
+        face.setCornerRadius(dp(11));
+
+        button.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x448deaff),face,null));
+        button.setTextColor(new android.content.res.ColorStateList(
+                new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},
+                new int[]{primary ? 0xff416544 : 0xff7995aa,primary ? 0xff092647 : 0xffc2ebff}));
+        button.setPadding(dp(5),dp(5),dp(5),dp(5));
+        button.setMinimumHeight(dp(42));
+        button.setMinHeight(dp(42));
+        button.setTextSize(14);
+    }
     private Button action(String label, View.OnClickListener onClick) {
         Button button = new Button(this);
         button.setAllCaps(false);
         button.setSingleLine(false);
         button.setEllipsize(null);
         button.setText(label);
-        button.setMinHeight(dp(48));
+        styleButton(button,false);
         button.setOnClickListener(onClick);
         return button;
     }
     private CheckBox option(String text) {
         CheckBox box = new CheckBox(this);
-        box.setMinHeight(dp(48));
+        box.setMinHeight(dp(40));
         box.setText(text);
         return box;
     }
@@ -451,7 +506,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private interface Change { String apply() throws IOException; }
 
     private static Bitmap artwork(GraphicsPackStore.Installed pack, String name, int maxWidth) {
-        if (pack == null || !pack.enabled) return null;
+        if (pack == null || (!pack.enabled && !"logo.png".equals(name))) return null;
         Path file = pack.directory.resolve(name);
         if (!Files.isRegularFile(file)) return null;
         BitmapFactory.Options options = new BitmapFactory.Options();
@@ -465,7 +520,44 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         return BitmapFactory.decodeFile(file.toString(),options);
     }
 
+    // Same internal texture and crop as the pack producer. No game HD preference is changed.
+    private Bitmap launcherLogo(GraphicsPackStore.Installed pack) {
+        try {
+            Bitmap hdLogo = artwork(pack,"logo.png",1024);
+            if (hdLogo != null) return hdLogo;
+            if (files == null || !files.ready()) return null;
+            byte[] raw = new byte[256*128*4];
+            try (java.io.RandomAccessFile source = new java.io.RandomAccessFile(
+                    files.game.resolve("Data/basetexpack1.dat").toFile(),"r")) {
+                source.seek(680905);
+                source.readFully(raw);
+            }
+            byte[] sum = java.security.MessageDigest.getInstance("SHA-256").digest(raw);
+            String expected = "a3e5577ed9374f8c90143af9e580d6f57e19d0e194b9b1ccdbb0c01c041f964e";
+            for (int k=0;k<sum.length;k++) {
+                if ((sum[k]&255) != Integer.parseInt(expected.substring(2*k,2*k+2),16)) return null;
+            }
+            int[] pixels = new int[256*100];
+            for (int y=0;y<100;y++) for (int x=0;x<256;x++) {
+                int k = ((114-y)*256+x)*4;
+                pixels[y*256+x] = (raw[k+3]<<24) | ((raw[k]&255)<<16) | ((raw[k+1]&255)<<8) | (raw[k+2]&255);
+            }
+            return Bitmap.createBitmap(pixels,256,100,Bitmap.Config.ARGB_8888);
+        } catch (IOException | java.security.NoSuchAlgorithmException | RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    private void showLogo(Bitmap mark) {
+        logo.setImageBitmap(mark);
+        logo.setVisibility(mark == null ? View.GONE : View.VISIBLE);
+        title.setVisibility(mark == null ? View.VISIBLE : View.GONE);
+    }
+
     private void updatePack(String notice, Change operation) {
+        updatePack(notice,operation,false);
+    }
+    private void updatePack(String notice, Change operation, boolean opening) {
         busy = true;
         status.setText(notice);
         refresh();
@@ -473,9 +565,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             String message;
             boolean failed = false;
             GraphicsPackStore.Installed current = null;
+            Bitmap[] preview = new Bitmap[1];
             try {
                 message = operation.apply();
-                current = packs.inspect(false);
+                current = packs.inspect(opening, opening ? checked -> {
+                    Bitmap immediate = artwork(checked,"logo.png",1024);
+                    preview[0] = immediate;
+                    if (immediate != null) runOnUiThread(() -> {
+                        if (!isDestroyed()) showLogo(immediate);
+                    });
+                } : null);
             } catch (IOException | RuntimeException error) {
                 failed = true;
                 Log.w(TAG,"HD operation failed",error);
@@ -494,7 +593,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 }
             }
             boolean present = packs.present();
-            Bitmap mark = artwork(current,"logo.png",1024), picture = artwork(current,"icon.png",256);
+            Bitmap mark = !failed && preview[0] != null ? preview[0] : launcherLogo(current);
+            Bitmap picture = artwork(current,"icon.png",256);
             GraphicsPackStore.Installed loaded = current;
             String result = message;
             boolean success = !failed;
@@ -508,9 +608,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 hd.setText(packValid ? loaded.title : "HD · " +
                         (present ? LauncherText.DAMAGED.text() : LauncherText.NO_PACK.text()));
                 importPack.setText(present ? LauncherText.REPLACE.text() : LauncherText.ZIP.text());
-                logo.setImageBitmap(mark);
-                logo.setVisibility(mark == null ? View.GONE : View.VISIBLE);
-                title.setVisibility(mark == null ? View.VISIBLE : View.GONE);
+                showLogo(mark);
                 icon.setImageBitmap(picture);
                 icon.setVisibility(picture == null ? View.GONE : View.VISIBLE);
                 if (!success) autoLaunch = false;
@@ -525,7 +623,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         RadioButton option=new RadioButton(this);
         option.setId(View.generateViewId());
         option.setText(label);
-        option.setMinHeight(Math.round(48*getResources().getDisplayMetrics().density));
+        option.setMinHeight(dp(40));
         group.addView(option,new RadioGroup.LayoutParams(0,-2,1));
         return option;
     }
@@ -575,7 +673,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         removePack.setEnabled(available && installed);
         hd.setEnabled(available && packValid);
         languageButton.setEnabled(available);
-        start.setEnabled(available && resumed && surface!=null && files.ready()
+        boolean showHabitat=files!=null && files.ready() && panel.getVisibility()==View.VISIBLE;
+        living.setVisibility(showHabitat?View.VISIBLE:View.GONE);
+        living.enable(showHabitat);
+        start.setEnabled((available || heldSession) && resumed && surface!=null && files.ready()
                 && display.ready(surfaceWidth,surfaceHeight));
         original.setEnabled(!busy);
         sixty.setEnabled(!busy && modeFor(60)!=0);
@@ -601,6 +702,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             preferRate(0);
             getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             busy = false;
+            heldSession=launcherRequested=false;
             useSide=false;side.setVisibility(View.GONE);
             panel.setVisibility(View.VISIBLE);
             status.setText(message);
@@ -632,7 +734,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 if (stream == null) throw new LauncherText.Failure(LauncherText.FILE_ACCESS.text());
                 files.install(stream);
                 Log.i(TAG, "Verified IPA 1.0.1 installed");
-                finishTask(LauncherText.IMPORTED.text());
+                runOnUiThread(() -> {
+                    if (!isDestroyed()) updatePack(LauncherText.IMPORTED.text(), () -> LauncherText.IMPORTED.text());
+                });
             } catch (IOException | RuntimeException error) {
                 finishTask(LauncherText.IMPORT_ERROR.describe(error));
             }
@@ -805,6 +909,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     private void launch() {
+        if(heldSession && running==this && resumed && surface!=null && surface.isValid()){
+            heldSession=false;launcherRequested=false;touches.reset();active=touches;
+            living.stop();panel.setVisibility(View.GONE);
+            if(useSide)side.setVisibility(View.VISIBLE);
+            preferRate(fast.isChecked()?120:sixty.isChecked()?60:36);
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            startSensors();refresh();changed();return;
+        }
         final Surface target = surface;
         if (busy || !resumed || target == null || !target.isValid()
                 || !display.ready(surfaceWidth,surfaceHeight)) return;
@@ -815,7 +927,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 .putInt("hz",hz).putBoolean("wide",wide).putBoolean("pad",lateral.isChecked()).apply();
         busy = true;
         refresh();
-        panel.setVisibility(View.GONE);
+        living.stop();panel.setVisibility(View.GONE);
         touches.reset();
         useSide=lateral.isChecked();
         if(useSide){side.release();side.setVisibility(View.VISIBLE);}

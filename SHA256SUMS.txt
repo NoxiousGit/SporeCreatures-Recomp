@@ -1,0 +1,2 @@
+1a8cbecb57cd74ea54e9973a629a09956298213eeb3075f64281c6840694fe5b  SporeCreatures-Recomp-Builder-1.0-r4-Sources.zip
+9867da79a1e240b7a291fedb9fdfbff7987e4b9af5b2fa9567524bef20c90f5d  SporeCreatures-Recomp-Builder-1.0-r4-Windows-x64.zip

@@ -1,17 +1,32 @@
-# Spore Creatures Recomp 1.0
+# Spore Creatures Recomp · 1.0
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Noxious-434B56?logo=kofi&logoColor=FF5E5B)](https://ko-fi.com/noxiousdev)
+[![Android ARM64](https://img.shields.io/badge/Android-ARM64-3DDC84)](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/builder-1.0-r4) [![Builder](https://img.shields.io/badge/Builder-1.0-r4-blue)](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/builder-1.0-r4)
 
-The Windows x64 Builder statically recompiles your compatible Spore Creatures 1.0.1 IPA into a native Android ARM64 APK. The game runs without CPU emulation or JIT. It keeps the original 36 Hz simulation and offers up to 120 FPS, expanded fullscreen and an optional touch joystick.
+[Français](README.fr.md) · [Windows x64](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/builder-1.0-r4) · [Installation](INSTALL.md) · [Updates](UPDATE.md) · [SHA-256](SHA256SUMS.txt) · [Crédits](CREDITS.md) · [License](LICENSE)
 
-Select your IPA and output folder, then build and sign the APK locally. Import the same IPA on Android. You can also generate a private HD remaster on your PC with Vulkan acceleration or CPU fallback. The launcher follows Android in six languages. You can choose the game language separately.
+## Native ARM64 for Android
 
-[Builder 1.0 · Windows x64](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SporeCreatures-Recomp-Builder-1.0-Windows-x64.zip) · [Source ZIP](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SporeCreatures-Recomp-Builder-1.0-Sources.zip) · [SHA-256](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SHA256SUMS.txt)
+The portable Windows x64 Builder statically recompiles your supported 1.0.1 IPA for Android ARM64 and signs the APK on your PC. Supply your own legally obtained copy. No game download, ready-made APK or personal signing material is supplied.
 
-[Français](README.fr.md) · [Installation](INSTALL.md) · [Release notes](RELEASE-1.0-r2.md) · [Credits and licenses](CREDITS.md)
+Builder 1.0-r4 adds Living Launcher LL06 and centers Play among the settings where space allows. Game 1.0 retains its native engine and game logic.
 
-Unofficial community port. Electronic Arts and its licensors are not affiliated with this project and have not endorsed it.
+## Living Launcher
 
-## Support the project
+Drag one of the five creatures across the water and let go. A compatible local save can supply one swimmer. The launcher only reads it and uses a fallback if needed.
 
-[Ko-fi donations](https://ko-fi.com/noxiousdev) help fund development and maintenance. Donations are optional. Access to the project is the same for everyone, and donations do not include proprietary content.
+The scene targets 60 FPS after import. On compatible screens, interaction requests up to 120 FPS, holds for three seconds, then eases back. After 30 seconds without input the target is 30 FPS. The animation stops in the background, with the screen off and during play. Android, battery saver and thermal limits can reduce the rate. Expanded fullscreen and game frame rate are separate options.
+
+The launcher follows Android in English, French, German, Italian, Spanish or Japanese. The game language can be selected separately.
+
+The simulation retains its original 36 Hz rate. Android Back returns to LL06 through the native suspension path; Play resumes the retained session. Import and display settings remain locked while that session is held.
+
+## Installation
+
+1. Verify the release ZIP against SHA256SUMS.txt and extract the entire archive into a writable folder.
+2. Run `SporeCreatures-Recomp-Builder.exe` in English or French. Choose the supported IPA 1.0.1 and a destination. Missing tools may download on first use. Allow several GB for the reusable cache.
+3. Install the locally signed APK on an ARM64 Android device and import the same IPA in the launcher.
+4. Generate an optional personal HD pack locally in the Builder using Vulkan or CPU, then import the ZIP in the launcher. No remaster is bundled.
+
+Keep a private backup of the entire signing directory and its password. Reuse the existing cache and the same key before building. Android requires the same package, a compatible signing certificate and a compatible version code. If it refuses an update, keep the installed app and its data. Do not uninstall or clear storage. This release keeps the game version, save format and HD recipe. A build signed with a different key cannot update the installed copy.
+
+Unofficial community project. Game rights belong to their respective holders.

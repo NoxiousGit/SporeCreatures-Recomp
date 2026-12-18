@@ -1,5 +1,5 @@
-# Release contents
+# Distribution
 
-The source ZIP contains the Builder source, adapter, generic compiler sources, Android runtime, tests, workflow, documentation and notices. The Windows ZIP contains the compiled shell, native-kit source tree, seven Python HD recipe modules, instructions and notices. Neither includes game artwork or compiled game code.
+Game 1.0; Builder 1.0-r4; tag `builder-1.0-r4`.
 
-The isolated HD archive is withheld in full. No files from that archive belong in this repository. See [the review](docs/LEGAL.md).
+Public payload: Windows x64 Builder, matching redistributable sources, SHA256SUMS.txt and bilingual documentation. Original game inputs, personal APKs, signing identities, commercial resources, private HD packs and local skills are excluded. Historical releases remain unchanged.
