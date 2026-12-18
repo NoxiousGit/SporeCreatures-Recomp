@@ -14,7 +14,12 @@ foreach ($mode in 'apk','hd') {
     }
     Write-Output "Rejected synthetic input before dependency resolution for $mode"
 }
-$files = Get-ChildItem "$a/*.java","$a/test/*.java" | Where-Object Name -NotIn 'MainActivity.java','HdTestActivity.java','SidePad.java'
+# These fixtures run on the desktop JVM. Android views are compiled by the
+# APK pipeline against android.jar, not by this asset-free JVM check.
+$pure = @('GameFiles','GameLanguage','GraphicsPackStore','IpaVerifier','LauncherText',
+    'PackJson','PadPlacement','SaveVault','TiltSample')
+$files = @($pure | ForEach-Object { Get-Item -LiteralPath "$a/$_.java" })
+$files += Get-ChildItem "$a/test/*.java"
 & javac --release 11 -encoding UTF-8 -d $d.FullName $files.FullName
 if ($LASTEXITCODE) {throw 'javac failed'}
 foreach ($test in 'PadTest','LanguageTest','VerifyTilt','VerifyPacks') {
