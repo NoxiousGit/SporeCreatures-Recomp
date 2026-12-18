@@ -8,7 +8,7 @@ The one supported IPA is 75,922,360 bytes. Its SHA-256 is `1d2e54ecc5a109ab98ba1
 
 ## From source
 
-Download [SporeCreatures-Recomp-Builder-1.0-Sources.zip](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SporeCreatures-Recomp-Builder-1.0-Sources.zip) and verify it with [SHA256SUMS.txt](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/download/v1.0/SHA256SUMS.txt). To build the same code with Git, check out the exact commit listed in the [release notes](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/v1.0). GitHub’s automatic v1.0 snapshots point to the original tag. Extract the named ZIP or open the checkout and run these commands from the folder containing `Builder` in PowerShell.
+Download the Sources archive from the [current Builder release](https://github.com/NoxiousGit/SporeCreatures-Recomp/releases/tag/builder-1.0-r4), or clone this repository. Run these commands from the repository root in PowerShell.
 
 ```powershell
 powershell -NoProfile -File .\Builder\Build.ps1
